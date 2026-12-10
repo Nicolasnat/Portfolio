@@ -24,8 +24,9 @@
 }
 
 .dot-matrix-cluster--top {
-  top: -40px;
-  right: 2%;
+  top: 120px;
+  left: 50%;
+  transform: translateX(-50%);
   width: 560px;
   height: 560px;
   -webkit-mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 72%);

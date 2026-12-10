@@ -6,13 +6,13 @@
   z-index: 1000;
   padding: 20px 0;
   background: transparent;
-  transition: padding var(--transition), background var(--transition), border-color var(--transition);
   border-bottom: 1px solid transparent;
+  transition: padding 220ms ease, background 220ms ease, border-color 220ms ease;
 }
 
 .navigation.scrolled {
   padding: 14px 0;
-  background: rgba(9, 9, 11, 0.86);
+  background: rgba(9, 9, 11, 0.78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom-color: var(--border);
@@ -25,147 +25,300 @@
   gap: 24px;
 }
 
-/* Brand monogram: NN + red square dot */
+/* Acessibilidade :focus-visible */
+.navigation a:focus-visible,
+.navigation button:focus-visible {
+  outline: 2px solid #E11D2E;
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   1. ESQUERDA — Monograma NN (Anton 28px) + quadrado 7×7px #E11D2E
+   ========================================================= */
 .nav-brand {
   display: inline-flex;
   align-items: flex-end;
-  gap: 4px;
   line-height: 1;
+  border-radius: 4px;
 }
 
 .nav-brand-text {
   font-family: var(--font-display);
-  font-size: 26px;
-  letter-spacing: 0.02em;
-  color: var(--text);
-  line-height: 0.9;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #F8F8F6;
+  line-height: 0.88;
 }
 
 .nav-brand-dot {
-  width: 5px;
-  height: 5px;
-  background: var(--accent);
-  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  background: #E11D2E;
+  margin-left: 4px;
   margin-bottom: 2px;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
-/* Center floating pill */
+/* =========================================================
+   2. CENTRO — Floating Pill com Vidro Fosco + Border Spotlight + Cápsula
+   ========================================================= */
 .nav-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 22px;
-  padding: 10px 24px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
+  padding: 6px;
+  border-radius: 9999px;
+  background: rgba(19, 19, 23, 0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(248, 248, 246, 0.12);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+}
+
+/* Border Spotlight seguindo mouseX (--nav-x) */
+.nav-pill::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  padding: 1px;
+  background: radial-gradient(
+    120px circle at var(--nav-x, 50%) 0%,
+    rgba(225, 29, 46, 0.75) 0%,
+    rgba(248, 248, 246, 0.14) 55%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+
+.nav-pill:hover::before {
+  opacity: 1;
+}
+
+/* Cápsula Deslizante Interna (GSAP) */
+.nav-capsule {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  border-radius: 9999px;
+  background: rgba(248, 248, 246, 0.08);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width, opacity;
+}
+
+.nav-capsule-line {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 2px;
+  border-radius: 9999px;
+  background: #E11D2E;
+  box-shadow: 0 0 10px rgba(225, 29, 46, 0.65);
 }
 
 .nav-pill-list {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 24px;
   list-style: none;
 }
 
 .nav-pill-link {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-muted);
-  transition: color var(--dur-micro) var(--ease-micro);
+  color: #8E8E96;
+  transition: color 150ms ease;
+  white-space: nowrap;
 }
 
 .nav-pill-link:hover,
 .nav-pill-link.is-active {
-  color: var(--text);
+  color: #F8F8F6;
 }
 
-.nav-pill-active-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0;
-  transform: scale(0);
-  transition: opacity var(--dur-micro) var(--ease-micro), transform var(--dur-micro) var(--ease-micro);
-}
-
-.nav-pill-link.is-active .nav-pill-active-dot {
-  opacity: 1;
-  transform: scale(1);
-}
-
+/* Separador vertical 1px × 14px */
 .nav-pill-divider {
+  position: relative;
+  z-index: 1;
   width: 1px;
   height: 14px;
-  background: var(--border-strong);
+  background: rgba(248, 248, 246, 0.14);
+  margin: 0 6px;
+  flex-shrink: 0;
 }
 
+/* Link Ver CV */
 .nav-pill-cv {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
   font-size: 13px;
-  font-weight: 500;
-  color: var(--accent);
-  transition: opacity var(--transition);
+  font-weight: 600;
+  color: #E11D2E;
+  transition: background 180ms ease-out;
+  white-space: nowrap;
 }
 
 .nav-pill-cv:hover {
-  opacity: 0.85;
+  background: rgba(225, 29, 46, 0.12);
 }
 
+.nav-pill-cv-arrow {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+
+.nav-pill-cv:hover .nav-pill-cv-arrow,
+.nav-pill-cv:focus-visible .nav-pill-cv-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* =========================================================
+   3. DIREITA — CTA Pill 'Entrar em contato'
+   ========================================================= */
 .nav-actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
+.nav-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 20px;
+  border-radius: 9999px;
+  background: #E11D2E;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 150ms ease;
+  white-space: nowrap;
+}
+
+.nav-cta-pill:hover {
+  background: #C81625;
+}
+
+.nav-cta-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #09090B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease;
+}
+
+.nav-cta-arrow {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1;
+  transition: transform 150ms ease;
+}
+
+.nav-cta-pill:hover .nav-cta-badge {
+  transform: translateX(2px);
+}
+
+.nav-cta-pill:hover .nav-cta-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* =========================================================
+   4. MOBILE (≤ 768px)
+   ========================================================= */
+.nav-mobile-cta {
+  display: none;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #E11D2E;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
 .nav-toggle {
   display: none;
   flex-direction: column;
   justify-content: center;
-  gap: 6px;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 1px solid var(--border);
   align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  position: relative;
+  z-index: 1110;
 }
 
 .nav-toggle .bar {
-  width: 16px;
-  height: 1.5px;
-  background: var(--text);
-  transition: transform var(--transition);
+  width: 24px;
+  height: 2px;
+  background: #F8F8F6;
+  border-radius: 1px;
+  transition: transform 200ms ease, opacity 200ms ease;
 }
 
-.nav-toggle.is-open .bar:first-child {
-  transform: translateY(3.75px) rotate(45deg);
+.nav-toggle.is-open .bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
 }
 
-.nav-toggle.is-open .bar:last-child {
-  transform: translateY(-3.75px) rotate(-45deg);
+.nav-toggle.is-open .bar:nth-child(2) {
+  opacity: 0;
 }
 
-/* Mobile overlay */
+.nav-toggle.is-open .bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
 .nav-mobile-overlay {
   position: fixed;
   inset: 0;
   background: rgba(9, 9, 11, 0.94);
-  backdrop-filter: blur(12px);
-  z-index: 999;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 1100;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.nav-mobile-menu {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 32px;
 }
 
 .nav-mobile-menu ul {
@@ -173,26 +326,76 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
 }
 
-.nav-mobile-menu a {
-  font-size: 22px;
+.nav-mobile-link {
+  font-family: var(--font-sans);
+  font-size: 24px;
   font-weight: 600;
-  color: var(--text);
+  color: #8E8E96;
+  transition: color 150ms ease;
+}
+
+.nav-mobile-link:hover,
+.nav-mobile-link.is-active {
+  color: #F8F8F6;
 }
 
 .nav-mobile-cv {
-  color: var(--accent) !important;
+  display: inline-flex;
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  color: #E11D2E;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 768px) {
+  .nav-brand-text {
+    font-size: 22px;
+  }
+
+  .nav-brand-dot {
+    width: 6px;
+    height: 6px;
+  }
+
   .nav-pill,
-  .nav-cta {
+  .nav-cta-pill {
     display: none;
+  }
+
+  .nav-mobile-cta {
+    display: inline-flex;
+    align-items: center;
   }
 
   .nav-toggle {
     display: inline-flex;
+  }
+}
+
+/* =========================================================
+   5. ACESSIBILIDADE
+   ========================================================= */
+@media (hover: none) {
+  .nav-pill::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill-cv-arrow,
+  .nav-cta-badge,
+  .nav-cta-arrow {
+    transition: opacity 150ms ease;
+    transform: none !important;
+  }
+
+  .nav-pill-cv:hover .nav-pill-cv-arrow,
+  .nav-cta-pill:hover .nav-cta-badge,
+  .nav-cta-pill:hover .nav-cta-arrow {
+    transform: none !important;
   }
 }
