@@ -1,0 +1,27 @@
+.footer {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 22px 0;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-subtle);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 600px) {
+  .footer-inner {
+    justify-content: center;
+    text-align: center;
+  }
+}

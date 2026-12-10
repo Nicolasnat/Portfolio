@@ -1,0 +1,5 @@
+/* App shell styles */
+.app-main {
+  width: 100%;
+  background: var(--bg);
+}

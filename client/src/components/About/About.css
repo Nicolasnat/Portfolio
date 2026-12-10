@@ -1,0 +1,137 @@
+/* Parte A — Sobre mim */
+.about-section {
+  background: var(--bg);
+  padding: 96px 0;
+}
+
+.about-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+.about-eyebrow-col {
+  position: sticky;
+  top: 110px;
+}
+
+.about-eyebrow {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 14px;
+}
+
+.about-lead {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 26px;
+}
+
+.about-secondary {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--text-muted);
+  max-width: 760px;
+}
+
+/* Parte B — Como eu trabalho (faixa elevada #131317) */
+.work-band {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 96px 0;
+}
+
+.work-layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 60px;
+  align-items: start;
+}
+
+.work-title {
+  margin-top: 16px;
+  font-family: var(--font-sans);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.work-title-accent {
+  color: var(--accent);
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 44px 52px;
+}
+
+.work-item {
+  position: relative;
+  padding-top: 24px;
+}
+
+.work-item-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.work-item-num {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.work-item-title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.015em;
+}
+
+.work-item-desc {
+  padding-left: 32px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+@media (max-width: 960px) {
+  .about-layout,
+  .work-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .about-eyebrow-col {
+    position: static;
+  }
+
+  .about-lead {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .work-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .work-title {
+    font-size: 28px;
+  }
+}

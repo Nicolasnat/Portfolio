@@ -1,0 +1,342 @@
+.hero {
+  position: relative;
+  background: var(--bg);
+  padding-top: 96px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.hero-inner {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  max-width: 1480px;
+  padding-top: 28px;
+  padding-bottom: 72px;
+}
+
+.hero-stage {
+  position: relative;
+  width: 100%;
+  min-height: 640px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-top {
+  position: static;
+}
+
+.hero-greeting {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.hero-greeting-accent {
+  color: var(--accent);
+}
+
+.hero-display {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(72px, 13.8vw, 224px);
+  line-height: 0.88;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  margin-bottom: 56px;
+  user-select: none;
+}
+
+.hero-meta-block {
+  position: relative;
+  z-index: 2;
+  max-width: clamp(320px, 31vw, 440px);
+  margin-top: 24px;
+}
+
+.hero-role {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+
+.hero-description {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  margin-bottom: 36px;
+}
+
+.hero-footer-row {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.hero-projects-link {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity var(--dur-micro) var(--ease-micro), transform var(--dur-micro) var(--ease-micro);
+}
+
+.hero-projects-link:hover {
+  opacity: 0.85;
+  transform: translateX(2px);
+}
+
+.hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.hero-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-green);
+  flex-shrink: 0;
+}
+
+/* Editorial Portrait Card centered, overlapping the middle of NICOLAS NATARIO */
+.hero-portrait-wrap {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.hero-portrait-parallax {
+  will-change: transform;
+}
+
+.hero-portrait-card {
+  position: relative;
+  width: 380px;
+  height: 460px;
+  border-radius: var(--radius-lg);
+  background: #141418;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 24px;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* Elipse estática sutil atrás do retrato (#E11D2E, 10% opacidade, SEM animação) */
+.hero-portrait-ellipse {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 290px;
+  height: 250px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(225, 29, 46, 0.10) 0%,
+    rgba(225, 29, 46, 0.04) 52%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+.hero-portrait-silhouette {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  margin-bottom: -14px;
+}
+
+.silhouette-head {
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: rgba(248, 248, 246, 0.08);
+  border: 1px solid rgba(248, 248, 246, 0.08);
+}
+
+.silhouette-body {
+  width: 246px;
+  height: 196px;
+  border-radius: 84px 84px 24px 24px;
+  background: rgba(248, 248, 246, 0.06);
+  border: 1px solid rgba(248, 248, 246, 0.08);
+}
+
+.hero-portrait-caption {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* Ticker Infinito Vermelho (animado via GSAP) */
+.hero-ticker {
+  position: relative;
+  width: 100%;
+  background: var(--accent);
+  padding: 16px 0;
+  overflow: hidden;
+}
+
+.hero-ticker::before,
+.hero-ticker::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 220px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hero-ticker::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--bg) 0%, rgba(9, 9, 11, 0) 100%);
+}
+
+.hero-ticker::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--bg) 0%, rgba(9, 9, 11, 0) 100%);
+}
+
+.hero-ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.hero-ticker-group {
+  display: flex;
+  align-items: center;
+}
+
+.hero-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.hero-ticker-star {
+  margin: 0 28px;
+  font-size: 24px;
+  color: var(--text);
+}
+
+@media (max-width: 1040px) {
+  .hero-stage {
+    min-height: auto;
+  }
+
+  .hero-display {
+    font-size: clamp(64px, 14vw, 148px);
+    white-space: normal;
+    margin-bottom: 0;
+  }
+
+  .hero-meta-block {
+    max-width: 540px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-footer-row {
+    justify-content: center;
+  }
+
+  .hero-portrait-wrap {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    transform: none;
+    margin: -36px auto 32px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hero-portrait-card {
+    width: 100%;
+    max-width: 360px;
+    height: 390px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding-top: 96px;
+  }
+
+  .hero-display {
+    font-size: clamp(54px, 16vw, 96px);
+  }
+
+  .hero-portrait-wrap {
+    margin: -24px auto 28px;
+  }
+
+  .hero-portrait-card {
+    max-width: 310px;
+    height: 350px;
+  }
+
+  .hero-ticker-item {
+    font-size: 28px;
+  }
+
+  .hero-ticker::before,
+  .hero-ticker::after {
+    width: 64px;
+  }
+}
