@@ -33,14 +33,21 @@ export default function Hero() {
       (context) => {
         const { isDesktop, reduceMotion } = context.conditions ?? {};
 
-        const step0 = section.querySelectorAll('.hero-step-0');
+        const greeting = section.querySelector('.hero-greeting');
+        const display = section.querySelector('.hero-display');
         const step90 = section.querySelectorAll('.hero-step-90');
         const step160 = section.querySelectorAll('.hero-step-160');
 
+        const auraLoad = section.querySelector('.hero-aura-load');
+        const auraIdle = section.querySelector('.hero-aura-idle');
+        const auraScroll = section.querySelector('.hero-aura-scroll');
+        const ringOuter = section.querySelector('.hero-ring--outer');
+        const ringInner = section.querySelector('.hero-ring--inner');
+        const crosshairs = section.querySelectorAll('.hero-crosshair');
+
         if (reduceMotion) {
-          // Acessibilidade: apenas fade de opacidade, sem translação, sem parallax e sem ticker
           gsap.fromTo(
-            [...step0, ...step90, ...step160],
+            [greeting, display, ...step90, ...step160].filter(Boolean),
             { opacity: 0 },
             { opacity: 1, duration: 0.3, ease: 'power1.out' }
           );
@@ -48,46 +55,162 @@ export default function Hero() {
           return;
         }
 
-        // 1. HERO REVEAL — gsap.fromTo com coreografia escalonada (0ms, +90ms, +160ms)
-        gsap.fromTo(
-          step0,
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.65, delay: 0, ease: EDITORIAL_EASE, clearProps: 'transform' }
-        );
-
-        gsap.fromTo(
-          step90,
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.65, delay: 0.09, ease: EDITORIAL_EASE, clearProps: 'transform' }
-        );
-
-        gsap.fromTo(
-          step160,
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.65, delay: 0.16, ease: EDITORIAL_EASE, clearProps: 'transform' }
-        );
-
-        // 5. PARALLAX 2D DISCRETO — ScrollTrigger, translate3d, máximo ±24px apenas na moldura do retrato
-        const parallaxFrame = section.querySelector('.hero-portrait-parallax');
-        if (parallaxFrame) {
+        // Aura Hero (Load): scale(0.75) opacity(0) → scale(1) opacity(1), 1100ms
+        if (auraLoad) {
           gsap.fromTo(
-            parallaxFrame,
-            { y: -24 },
+            auraLoad,
+            { scale: 0.75, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 1.1, ease: EDITORIAL_EASE, force3D: true }
+          );
+        }
+
+        // Aura Hero (Idle): scale(1) ↔ scale(1.06), 8000ms ease-in-out infinite alternate
+        if (auraIdle) {
+          gsap.fromTo(
+            auraIdle,
+            { scale: 1 },
             {
-              y: 24,
+              scale: 1.06,
+              duration: 8,
+              ease: 'sine.inOut',
+              repeat: -1,
+              yoyo: true,
+              force3D: true,
+            }
+          );
+        }
+
+        // Aura Hero (Scroll 0→500px): scale(1→1.25), translateY(0→60px), opacity(1→0.2)
+        if (auraScroll) {
+          gsap.fromTo(
+            auraScroll,
+            { scale: 1, y: 0, opacity: 1 },
+            {
+              scale: 1.25,
+              y: 60,
+              opacity: 0.2,
               ease: 'none',
               force3D: true,
               scrollTrigger: {
-                trigger: section,
-                start: 'top top',
-                end: 'bottom top',
+                trigger: document.documentElement,
+                start: 0,
+                end: 500,
                 scrub: true,
               },
             }
           );
         }
 
-        // 3. TICKER INFINITO — gsap.to repeat: -1, xPercent: -50, 28s desktop / 20s mobile
+        // Anéis de Calibração: Externo 0→360deg (75s) · Interno 360→0deg (55s)
+        if (ringOuter) {
+          gsap.fromTo(
+            ringOuter,
+            { rotation: 0 },
+            { rotation: 360, duration: 75, ease: 'none', repeat: -1, force3D: true }
+          );
+        }
+
+        if (ringInner) {
+          gsap.fromTo(
+            ringInner,
+            { rotation: 360 },
+            { rotation: 0, duration: 55, ease: 'none', repeat: -1, force3D: true }
+          );
+        }
+
+        // Crosshairs #E11D2E: opacity 0.35 ↔ 0.75, 4000ms ease-in-out infinite alternate
+        if (crosshairs.length > 0) {
+          gsap.fromTo(
+            crosshairs,
+            { opacity: 0.35 },
+            {
+              opacity: 0.75,
+              duration: 4,
+              ease: 'sine.inOut',
+              repeat: -1,
+              yoyo: true,
+            }
+          );
+        }
+
+        // Saudação (0ms)
+        if (greeting) {
+          gsap.fromTo(
+            greeting,
+            { y: 18, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.65, delay: 0, ease: EDITORIAL_EASE, clearProps: 'transform' }
+          );
+        }
+
+        // Hero NICOLAS (Load): clip-path inset(100% 0 0 0) → inset(0), 650ms, delay 60ms
+        if (display) {
+          gsap.fromTo(
+            display,
+            { clipPath: 'inset(100% 0% 0% 0%)', opacity: 0 },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              opacity: 1,
+              duration: 0.65,
+              delay: 0.06,
+              ease: EDITORIAL_EASE,
+            }
+          );
+        }
+
+        // Retrato + subtítulo (+90ms)
+        gsap.fromTo(
+          step90,
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65, delay: 0.09, ease: EDITORIAL_EASE, clearProps: 'transform' }
+        );
+
+        // Bio + link + status (+160ms)
+        gsap.fromTo(
+          step160,
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65, delay: 0.16, ease: EDITORIAL_EASE, clearProps: 'transform' }
+        );
+
+        // Hero Parallax (0→450px): NICOLAS translate3d(0,-24px,0) · Retrato translate3d(0,+16px,0)
+        const displayParallax = section.querySelector('.hero-display-parallax');
+        if (displayParallax) {
+          gsap.fromTo(
+            displayParallax,
+            { y: 0 },
+            {
+              y: -24,
+              ease: 'none',
+              force3D: true,
+              scrollTrigger: {
+                trigger: document.documentElement,
+                start: 0,
+                end: 450,
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        const portraitParallax = section.querySelector('.hero-portrait-parallax');
+        if (portraitParallax) {
+          gsap.fromTo(
+            portraitParallax,
+            { y: 0 },
+            {
+              y: 16,
+              ease: 'none',
+              force3D: true,
+              scrollTrigger: {
+                trigger: document.documentElement,
+                start: 0,
+                end: 450,
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        // Ticker Vermelho (122px): 28s desktop / 20s mobile, paused no hover
         const track = tickerTrackRef.current;
         if (track) {
           gsap.set(track, { xPercent: 0 });
@@ -116,16 +239,71 @@ export default function Hero() {
 
   return (
     <section className="hero" id="inicio" ref={heroRef}>
+      <div className="hero-backdrop" aria-hidden="true">
+        <div className="hero-aura-scroll">
+          <div className="hero-aura-load">
+            <div className="hero-aura-idle">
+              <div className="hero-backdrop-glow" />
+            </div>
+
+            {/* Anéis de Calibração (Externo 75s / Interno 55s) */}
+            <svg className="hero-ring hero-ring--outer" viewBox="0 0 640 640" fill="none">
+              <circle
+                cx="320"
+                cy="320"
+                r="306"
+                stroke="rgba(225, 29, 46, 0.22)"
+                strokeWidth="1"
+                strokeDasharray="6 10"
+              />
+              <circle
+                cx="320"
+                cy="320"
+                r="292"
+                stroke="rgba(248, 248, 246, 0.06)"
+                strokeWidth="1"
+              />
+            </svg>
+
+            <svg className="hero-ring hero-ring--inner" viewBox="0 0 480 480" fill="none">
+              <circle
+                cx="240"
+                cy="240"
+                r="224"
+                stroke="rgba(225, 29, 46, 0.28)"
+                strokeWidth="1"
+                strokeDasharray="2 12"
+              />
+              <path
+                d="M240 6V24M240 456V474M6 240H24M456 240H474"
+                stroke="rgba(225, 29, 46, 0.45)"
+                strokeWidth="1"
+              />
+            </svg>
+
+            {/* Crosshairs #E11D2E */}
+            <span className="hero-crosshair hero-crosshair--tl">+</span>
+            <span className="hero-crosshair hero-crosshair--tr">+</span>
+            <span className="hero-crosshair hero-crosshair--bl">+</span>
+            <span className="hero-crosshair hero-crosshair--br">+</span>
+          </div>
+        </div>
+
+        <div className="hero-backdrop-grid" />
+      </div>
+
       <div className="hero-inner container">
         <div className="hero-stage">
           <div className="hero-top">
-            <p className="hero-greeting hero-step-0">
+            <p className="hero-greeting">
               <span className="hero-greeting-accent">Olá,</span> eu sou
             </p>
 
-            <h1 className="hero-display hero-step-0 name-gradient-mask" aria-label="Nicolas Natario">
-              NICOLAS NATARIO
-            </h1>
+            <div className="hero-display-parallax">
+              <h1 className="hero-display" aria-label="Nicolas Natario">
+                NICOLAS NATARIO
+              </h1>
+            </div>
 
             <div className="hero-portrait-wrap" aria-label="Retrato editorial de Nicolas Natário">
               <div className="hero-portrait-parallax">
@@ -168,7 +346,7 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Full-bleed Crimson Ticker (GSAP repeat: -1, paused no hover) */}
+      {/* Full-bleed Crimson Ticker (122px, GSAP repeat: -1, paused no hover) */}
       <div
         className="hero-ticker"
         aria-hidden="true"

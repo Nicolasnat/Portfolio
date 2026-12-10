@@ -62,6 +62,7 @@ export default function Trajectory() {
         const { reduce } = context.conditions ?? {};
         const rows = section.querySelectorAll('.trajectory-row');
         const rules = section.querySelectorAll('.gsap-rule-x');
+        const thread = section.querySelector('.trajectory-thread-y');
         const eduCards = section.querySelectorAll('.education-card');
         const eduBars = section.querySelectorAll('.gsap-bar-y');
 
@@ -93,12 +94,25 @@ export default function Trajectory() {
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.6,
+            duration: 0.48,
             stagger: 0.08,
             ease: EDITORIAL_EASE,
             scrollTrigger: { trigger: section.querySelector('.trajectory-rows'), start: 'top 85%', once: true },
           }
         );
+
+        if (thread) {
+          gsap.fromTo(
+            thread,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              duration: 0.5,
+              ease: EDITORIAL_EASE,
+              scrollTrigger: { trigger: section.querySelector('.trajectory-rows'), start: 'top 85%', once: true },
+            }
+          );
+        }
 
         gsap.fromTo(
           eduCards,
@@ -119,7 +133,7 @@ export default function Trajectory() {
           { scaleY: 0 },
           {
             scaleY: 1,
-            duration: 0.6,
+            duration: 0.48,
             stagger: 0.08,
             ease: EDITORIAL_EASE,
             scrollTrigger: { trigger: section.querySelector('.education-cards'), start: 'top 85%', once: true },
@@ -148,6 +162,7 @@ export default function Trajectory() {
             </h2>
 
             <div className="trajectory-rows">
+              <span className="trajectory-thread-y" aria-hidden="true" />
               {trajectoryItems.map((item) => (
                 <div key={item.period} className="trajectory-row">
                   <span className="gsap-rule-x" aria-hidden="true" />

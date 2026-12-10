@@ -40,9 +40,14 @@ function createCubicBezierEase(x1: number, y1: number, x2: number, y2: number): 
 }
 
 export const EDITORIAL_EASE = createCubicBezierEase(0.22, 1, 0.36, 1);
+export const STANDARD_EASE = createCubicBezierEase(0.4, 0, 0.2, 1);
 
 export const prefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const hasFinePointer = (): boolean =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 export { gsap, ScrollTrigger };

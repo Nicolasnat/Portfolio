@@ -86,7 +86,7 @@ export default function Experience() {
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.6,
+            duration: 0.48,
             stagger: 0.08,
             ease: EDITORIAL_EASE,
             scrollTrigger: { trigger: section.querySelector('.experience-list'), start: 'top 85%', once: true },

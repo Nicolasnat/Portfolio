@@ -72,9 +72,29 @@ export default function About() {
           return;
         }
 
-        if (aboutCopy) {
+        // Sobre mim: lead 28px acende opacity 0.25 → 1 (scroll-linked 20%–65% viewport)
+        const lead = aboutEl.querySelector('.about-lead');
+        if (lead) {
           gsap.fromTo(
-            aboutCopy,
+            lead,
+            { opacity: 0.25 },
+            {
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: lead,
+                start: 'top 80%',
+                end: 'top 35%',
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        const secondary = aboutEl.querySelector('.about-secondary');
+        if (secondary) {
+          gsap.fromTo(
+            secondary,
             { y: 20, opacity: 0 },
             {
               y: 0,
@@ -82,26 +102,7 @@ export default function About() {
               duration: 0.56,
               ease: EDITORIAL_EASE,
               clearProps: 'transform',
-              scrollTrigger: { trigger: aboutEl, start: 'top 85%', once: true },
-            }
-          );
-        }
-
-        // Leitura progressiva: parágrafo secundário 28px, opacity 0.25→1 na faixa 20%-65% do viewport
-        const secondary = aboutEl.querySelector('.about-secondary');
-        if (secondary) {
-          gsap.fromTo(
-            secondary,
-            { opacity: 0.25 },
-            {
-              opacity: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: secondary,
-                start: 'top 80%',
-                end: 'top 35%',
-                scrub: true,
-              },
+              scrollTrigger: { trigger: secondary, start: 'top 85%', once: true },
             }
           );
         }
@@ -140,7 +141,7 @@ export default function About() {
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.6,
+            duration: 0.48,
             stagger: 0.08,
             ease: EDITORIAL_EASE,
             scrollTrigger: { trigger: workEl.querySelector('.work-grid'), start: 'top 85%', once: true },

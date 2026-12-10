@@ -92,7 +92,7 @@ export default function Skills() {
             { scaleX: 0 },
             {
               scaleX: 1,
-              duration: 0.6,
+              duration: 0.48,
               ease: EDITORIAL_EASE,
               scrollTrigger: { trigger: section.querySelector('.skills-grid'), start: 'top 85%', once: true },
             }

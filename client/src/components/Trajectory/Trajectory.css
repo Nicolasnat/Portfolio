@@ -1,5 +1,5 @@
 .trajectory-section {
-  background: var(--bg);
+  background: transparent;
   padding: 40px 0 112px;
 }
 
@@ -23,8 +23,21 @@
 
 /* Lista 06 · Minha Trajetória */
 .trajectory-rows {
+  position: relative;
   display: flex;
   flex-direction: column;
+  padding-left: 20px;
+}
+
+.trajectory-thread-y {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--accent) 0%, rgba(225, 29, 46, 0.25) 100%);
+  transform-origin: top center;
+  pointer-events: none;
 }
 
 .trajectory-row {

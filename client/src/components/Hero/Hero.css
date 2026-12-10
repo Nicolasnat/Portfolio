@@ -1,6 +1,6 @@
 .hero {
   position: relative;
-  background: var(--bg);
+  background: transparent;
   padding-top: 96px;
   min-height: 100vh;
   display: flex;
@@ -9,7 +9,115 @@
   overflow: hidden;
 }
 
+/* Fundo atmosférico: Aura carmesim + Anéis de Calibração + Crosshairs + Grid */
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero-aura-scroll {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: 920px;
+  height: 760px;
+  margin-left: -460px;
+  margin-top: -380px;
+  will-change: transform, opacity;
+}
+
+.hero-aura-load,
+.hero-aura-idle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.hero-backdrop-glow {
+  width: 920px;
+  height: 760px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(225, 29, 46, 0.34) 0%,
+    rgba(153, 27, 27, 0.22) 34%,
+    rgba(90, 14, 22, 0.08) 58%,
+    transparent 76%
+  );
+  filter: blur(24px);
+}
+
+/* Anéis de Calibração */
+.hero-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+.hero-ring--outer {
+  width: 640px;
+  height: 640px;
+}
+
+.hero-ring--inner {
+  width: 480px;
+  height: 480px;
+}
+
+/* Crosshairs #E11D2E */
+.hero-crosshair {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.45;
+  user-select: none;
+  will-change: opacity;
+}
+
+.hero-crosshair--tl {
+  top: 120px;
+  left: 160px;
+}
+
+.hero-crosshair--tr {
+  top: 120px;
+  right: 160px;
+}
+
+.hero-crosshair--bl {
+  bottom: 120px;
+  left: 160px;
+}
+
+.hero-crosshair--br {
+  bottom: 120px;
+  right: 160px;
+}
+
+.hero-backdrop-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(248, 248, 246, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 248, 246, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 52%, #000 18%, rgba(0, 0, 0, 0.45) 56%, transparent 86%);
+  mask-image: radial-gradient(ellipse 68% 66% at 50% 52%, #000 18%, rgba(0, 0, 0, 0.45) 56%, transparent 86%);
+}
+
 .hero-inner {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   align-items: center;
@@ -46,20 +154,28 @@
   color: var(--accent);
 }
 
-.hero-display {
+.hero-display-parallax {
   position: relative;
   z-index: 1;
+  will-change: transform;
+}
+
+.hero-display {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(72px, 13.8vw, 224px);
   line-height: 0.88;
   letter-spacing: -0.015em;
-  color: var(--text);
+  background: linear-gradient(180deg, #F8F8F6 0%, #F8F8F6 74%, rgba(248, 248, 246, 0.68) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   text-transform: uppercase;
   text-align: center;
   white-space: nowrap;
   margin-bottom: 56px;
   user-select: none;
+  will-change: clip-path, opacity;
 }
 
 .hero-meta-block {
@@ -144,7 +260,7 @@
   height: 556px;
   border-radius: var(--radius-lg);
   background: #141418;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(225, 29, 46, 0.24);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -211,16 +327,19 @@
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.14em;
-  color: var(--text-muted);
+  color: rgba(225, 29, 46, 0.72);
   text-transform: uppercase;
 }
 
-/* Ticker Infinito Vermelho (animado via GSAP) */
+/* Ticker Infinito Vermelho (122px de altura, animado via GSAP) */
 .hero-ticker {
   position: relative;
+  z-index: 2;
   width: 100%;
+  height: 122px;
   background: var(--accent);
-  padding: 16px 0;
+  display: flex;
+  align-items: center;
   overflow: hidden;
 }
 
@@ -260,7 +379,7 @@
   display: inline-flex;
   align-items: center;
   font-family: var(--font-display);
-  font-size: 36px;
+  font-size: 46px;
   line-height: 1;
   letter-spacing: 0.04em;
   color: var(--text);
@@ -268,8 +387,8 @@
 }
 
 .hero-ticker-star {
-  margin: 0 28px;
-  font-size: 24px;
+  margin: 0 32px;
+  font-size: 28px;
   color: var(--text);
 }
 
@@ -331,8 +450,12 @@
     height: 350px;
   }
 
+  .hero-ticker {
+    height: 88px;
+  }
+
   .hero-ticker-item {
-    font-size: 28px;
+    font-size: 32px;
   }
 
   .hero-ticker::before,

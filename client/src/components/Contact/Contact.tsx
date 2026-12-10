@@ -23,11 +23,12 @@ export default function Contact() {
       (context) => {
         const { reduce } = context.conditions ?? {};
         const topRule = section.querySelector('.contact-top-rule');
-        const inner = section.querySelector('.contact-inner');
+        const displayLines = section.querySelectorAll('.contact-display-line');
+        const restContent = section.querySelectorAll('.contact-cta, .contact-center-grid, .contact-socials');
 
         if (reduce) {
           gsap.fromTo(
-            inner,
+            [...displayLines, ...restContent],
             { opacity: 0 },
             { opacity: 1, duration: 0.35, scrollTrigger: { trigger: section, start: 'top 85%', once: true } }
           );
@@ -40,21 +41,40 @@ export default function Contact() {
             { scaleX: 0 },
             {
               scaleX: 1,
-              duration: 0.6,
+              duration: 0.48,
               ease: EDITORIAL_EASE,
               scrollTrigger: { trigger: section, start: 'top 85%', once: true },
             }
           );
         }
 
-        if (inner) {
+        // Rodapé VAMOS CONSTRUIR: 2 linhas sobem via overflow: hidden (translateY 100%→0, stagger 100ms, 650ms)
+        if (displayLines.length > 0) {
           gsap.fromTo(
-            inner,
+            displayLines,
+            { yPercent: 100, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.1,
+              ease: EDITORIAL_EASE,
+              force3D: true,
+              scrollTrigger: { trigger: section, start: 'top 85%', once: true },
+            }
+          );
+        }
+
+        if (restContent.length > 0) {
+          gsap.fromTo(
+            restContent,
             { y: 20, opacity: 0 },
             {
               y: 0,
               opacity: 1,
               duration: 0.56,
+              stagger: 0.08,
+              delay: 0.12,
               ease: EDITORIAL_EASE,
               clearProps: 'transform',
               scrollTrigger: { trigger: section, start: 'top 85%', once: true },
@@ -103,9 +123,12 @@ export default function Contact() {
 
       <div className="contact-inner container">
         <h2 className="contact-display">
-          VAMOS CONSTRUIR
-          <br />
-          JUNTOS
+          <span className="contact-display-mask">
+            <span className="contact-display-line">VAMOS CONSTRUIR</span>
+          </span>
+          <span className="contact-display-mask">
+            <span className="contact-display-line">JUNTOS</span>
+          </span>
         </h2>
 
         <a

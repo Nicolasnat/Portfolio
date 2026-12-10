@@ -1,0 +1,95 @@
+.tech-grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tech-grid-mesh {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(248, 248, 246, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 248, 246, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Linha retilínea vermelha #E11D2E cortando o background diagonalmente */
+.tech-grid-diagonal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 170vmax;
+  height: 1px;
+  transform: translate(-50%, -50%) rotate(-24deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(225, 29, 46, 0.14) 24%,
+    rgba(225, 29, 46, 0.42) 50%,
+    rgba(225, 29, 46, 0.14) 76%,
+    transparent 100%
+  );
+}
+
+/* Trilhos para os feixes de dados */
+.tech-rail {
+  position: absolute;
+  overflow: hidden;
+}
+
+.tech-rail--left {
+  top: 0;
+  bottom: 0;
+  left: calc(64px * 3);
+  width: 1px;
+}
+
+.tech-rail--right {
+  top: 0;
+  bottom: 0;
+  right: calc(64px * 4);
+  width: 1px;
+}
+
+.tech-rail--top {
+  left: 0;
+  right: 0;
+  top: calc(64px * 4);
+  height: 1px;
+}
+
+.tech-trace {
+  display: block;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.tech-trace--v {
+  width: 1px;
+  height: 220px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(225, 29, 46, 0.8) 50%,
+    transparent 100%
+  );
+}
+
+.tech-trace--h {
+  width: 260px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(225, 29, 46, 0.8) 50%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-trace {
+    display: none;
+  }
+}

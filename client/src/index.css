@@ -231,67 +231,6 @@ button {
   z-index: 1001;
 }
 
-/* Floating Pill Nav — Scroll Spy */
-.floating-nav {
-  position: fixed;
-  bottom: 32px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  display: flex;
-  gap: 16px;
-  padding: 10px 18px;
-  background: rgba(19, 19, 23, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-lg);
-}
-
-.floating-pill {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-dimmed);
-  transition: all 150ms ease;
-  cursor: pointer;
-  position: relative;
-}
-
-.floating-pill.active {
-  background: var(--accent);
-  color: #FFFFFF;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-
-.floating-pill .dot {
-  width: 4px;
-  height: 4px;
-  background: #E11D2E;
-  border-radius: 50%;
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  opacity: 0;
-  transition: opacity 150ms ease;
-}
-
-.floating-pill.active .dot {
-  opacity: 1;
-}
-
-.floating-pill:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
-}
-
 /* =========================================================
    ACESSIBILIDADE: prefers-reduced-motion
    Desliga parallax, ticker, translações — mantém apenas fades

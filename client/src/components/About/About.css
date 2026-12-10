@@ -1,6 +1,6 @@
 /* Parte A — Sobre mim */
 .about-section {
-  background: var(--bg);
+  background: transparent;
   padding: 96px 0;
 }
 
@@ -24,12 +24,13 @@
 
 .about-lead {
   font-family: var(--font-sans);
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.42;
   letter-spacing: -0.02em;
   color: var(--text);
   margin-bottom: 26px;
+  will-change: opacity;
 }
 
 .about-secondary {

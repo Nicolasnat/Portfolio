@@ -1,5 +1,7 @@
 /* App shell styles */
 .app-main {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  background: var(--bg);
+  background: transparent;
 }

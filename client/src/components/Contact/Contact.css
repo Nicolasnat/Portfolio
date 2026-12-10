@@ -1,6 +1,6 @@
 .contact-section {
   position: relative;
-  background: var(--bg);
+  background: transparent;
   padding: 92px 0 56px;
   overflow: hidden;
   text-align: center;
@@ -48,11 +48,21 @@
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(54px, 7.6vw, 108px);
-  line-height: 0.94;
+  line-height: 0.96;
   letter-spacing: 0.01em;
   color: var(--text);
   text-transform: uppercase;
   margin-bottom: 28px;
+}
+
+.contact-display-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.contact-display-line {
+  display: block;
+  will-change: transform, opacity;
 }
 
 .contact-cta {

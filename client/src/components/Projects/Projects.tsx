@@ -319,14 +319,14 @@ export default function Projects() {
           }
         );
 
-        // Parallax 2D discreto (±24px max via translate3d) apenas nas molduras da coluna central
+        // Parallax diferencial ±24px (translate3d) apenas nas molduras da coluna central
         if (desktopMotion) {
           const centerFrames = section.querySelectorAll('.project-window-parallax');
           gsap.fromTo(
             centerFrames,
-            { y: -20 },
+            { y: -24 },
             {
-              y: 20,
+              y: 24,
               ease: 'none',
               force3D: true,
               scrollTrigger: {
@@ -471,6 +471,7 @@ export default function Projects() {
               <article
                 key={project.id}
                 className="project-card"
+                data-interactive="true"
                 onClick={() => setSelectedProject(project)}
                 onMouseEnter={(e) => handleCardEnter(e.currentTarget)}
                 onMouseLeave={(e) => handleCardLeave(e.currentTarget)}
