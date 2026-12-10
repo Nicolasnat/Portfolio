@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { gsap, ScrollTrigger } from '../../lib/gsap';
 
 const navItems = [

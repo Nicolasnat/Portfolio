@@ -16,7 +16,8 @@ interface Project {
   contribution: string;
 }
 
-const AUTO_ROTATE_SECONDS = 4.8; // 4800ms por slide
+// Velocidade de rotação contínua (cards por segundo — 1 volta completa de 6 cards em ~34s)
+const AUTO_SPIN_SPEED = 0.175;
 
 const projects: Project[] = [
   {
@@ -106,10 +107,14 @@ const projects: Project[] = [
   },
 ];
 
-function getCircularOffset(index: number, activeIndex: number, total: number): number {
-  let offset = (index - activeIndex + total) % total;
-  if (offset > total / 2) offset -= total;
-  return offset;
+function wrapCircular(value: number, total: number): number {
+  return ((value % total) + total) % total;
+}
+
+function getSignedDelta(index: number, position: number, total: number): number {
+  let delta = wrapCircular(index - position, total);
+  if (delta > total / 2) delta -= total;
+  return delta;
 }
 
 function ProjectMockup({ id }: { id: ProjectId }) {
@@ -258,246 +263,244 @@ function ProjectMockup({ id }: { id: ProjectId }) {
 
 export default function Projects() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const progressFillRef = useRef<HTMLDivElement | null>(null);
-  const autoTweenRef = useRef<gsap.core.Tween | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  // Drag / swipe state
-  const pointerDownRef = useRef(false);
+  // Estado contínuo de rotação 3D (tipo ticker contínuo + drag ao vivo com inércia)
+  const posRef = useRef(0);
+  const velocityRef = useRef(0);
+  const navTweenRef = useRef<gsap.core.Tween | null>(null);
+
+  const isHoveredRef = useRef(false);
+  const hoveredCardIdxRef = useRef<number | null>(null);
+  const isDraggingRef = useRef(false);
   const hasDraggedRef = useRef(false);
+  const isInViewRef = useRef(false);
+  const isTabHiddenRef = useRef(false);
+  const isModalOpenRef = useRef(false);
+  const isMobileRef = useRef(typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
+
   const dragStartXRef = useRef(0);
+  const lastPointerXRef = useRef(0);
+  const lastPointerTimeRef = useRef(0);
+  const lastActiveRef = useRef(0);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [isInView, setIsInView] = useState(false);
-  const [isTabHidden, setIsTabHidden] = useState(false);
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
-  );
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const total = projects.length;
 
-  const goNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % total);
+  useEffect(() => {
+    isModalOpenRef.current = selectedProject !== null;
+  }, [selectedProject]);
+
+  // Aplica a geometria 3D orbital contínua a todos os 6 cards a 60fps
+  const renderCarouselFrame = useCallback(() => {
+    const pos = posRef.current;
+    const reduced = prefersReducedMotion();
+    const mobile = isMobileRef.current;
+    const nearestIdx = wrapCircular(Math.round(pos), total);
+
+    if (nearestIdx !== lastActiveRef.current) {
+      lastActiveRef.current = nearestIdx;
+      setActiveIndex(nearestIdx);
+    }
+
+    // Barra de progresso contínua sincronizada com o giro
+    if (progressFillRef.current) {
+      const normalized = wrapCircular(pos, total) / total;
+      const fillRatio = Math.max(0.06, normalized);
+      progressFillRef.current.style.transform = `scaleX(${fillRatio.toFixed(4)})`;
+    }
+
+    cardRefs.current.forEach((card, idx) => {
+      if (!card) return;
+      const delta = getSignedDelta(idx, pos, total);
+      const absDelta = Math.abs(delta);
+      const isFront = absDelta < 0.45;
+
+      card.classList.toggle('is-center', isFront);
+      card.classList.toggle('is-side', !isFront);
+
+      if (reduced) {
+        card.style.transform = 'translate3d(0, 0, 0)';
+        card.style.opacity = idx === nearestIdx ? '1' : '0';
+        card.style.filter = 'none';
+        card.style.zIndex = idx === nearestIdx ? '30' : '1';
+        card.style.pointerEvents = idx === nearestIdx ? 'auto' : 'none';
+        return;
+      }
+
+      if (mobile) {
+        const step = Math.min(window.innerWidth * 0.92, 370);
+        const x = delta * step;
+        const scale = Math.max(0.9, 1 - absDelta * 0.08);
+        const opacity = Math.max(0, 1 - absDelta * 0.85);
+        card.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) scale(${scale.toFixed(4)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.filter = 'none';
+        card.style.zIndex = String(Math.round(30 - absDelta * 10));
+        card.style.pointerEvents = absDelta < 1.2 ? 'auto' : 'none';
+        return;
+      }
+
+      // Órbita 3D contínua (cilindro suave em 360° sem pausas nem saltos)
+      const angle = (delta / total) * Math.PI * 2;
+      const sinA = Math.sin(angle);
+      const cosA = Math.cos(angle); // 1 na frente, -1 atrás
+      const depthFactor = (cosA + 1) * 0.5; // 1 na frente → 0 atrás
+
+      const radiusX = 485;
+      const radiusZ = 225;
+      const x = sinA * radiusX;
+      const z = (cosA - 1) * radiusZ;
+      const rotY = -sinA * 34;
+      const scale = 0.68 + 0.32 * depthFactor;
+
+      // Hover nos cards laterais ±1 aumenta nitidez/opacidade suavemente
+      const isHoveredSide = hoveredCardIdxRef.current === idx && !isFront && absDelta < 1.5;
+      const baseOpacity = Math.max(0, Math.min(1, Math.pow(depthFactor, 1.55) * 1.15 - 0.08));
+      const opacity = isHoveredSide ? Math.min(0.85, baseOpacity + 0.22) : baseOpacity;
+
+      const baseBlur = absDelta <= 0.15 ? 0 : Math.min(5.5, (absDelta - 0.15) * 2.4);
+      const blur = isHoveredSide ? Math.min(baseBlur, 1) : baseBlur;
+
+      const liftY = hoveredCardIdxRef.current === idx && isFront && !isDraggingRef.current ? -4 : 0;
+
+      card.style.transform = `translate3d(${x.toFixed(2)}px, ${liftY}px, ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+      card.style.opacity = opacity.toFixed(3);
+      card.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
+      card.style.zIndex = String(Math.round(depthFactor * 30));
+      card.style.pointerEvents = opacity > 0.12 ? 'auto' : 'none';
+    });
   }, [total]);
+
+  // Navega suavemente via GSAP para um índice alvo (usado por setas, dots, teclado e clique lateral)
+  const animateToPosition = useCallback(
+    (targetPos: number) => {
+      navTweenRef.current?.kill();
+      velocityRef.current = 0;
+
+      if (prefersReducedMotion()) {
+        posRef.current = wrapCircular(targetPos, total);
+        renderCarouselFrame();
+        return;
+      }
+
+      const proxy = { pos: posRef.current };
+      navTweenRef.current = gsap.to(proxy, {
+        pos: targetPos,
+        duration: 0.65,
+        ease: EDITORIAL_EASE,
+        onUpdate: () => {
+          posRef.current = proxy.pos;
+        },
+        onComplete: () => {
+          navTweenRef.current = null;
+        },
+      });
+    },
+    [renderCarouselFrame, total]
+  );
+
+  const goNext = useCallback(() => {
+    const target = Math.round(posRef.current) + 1;
+    animateToPosition(target);
+  }, [animateToPosition]);
 
   const goPrev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + total) % total);
-  }, [total]);
+    const target = Math.round(posRef.current) - 1;
+    animateToPosition(target);
+  }, [animateToPosition]);
 
-  // Monitora breakpoint mobile (≤ 768px) e document.hidden
+  const goToIndex = useCallback(
+    (idx: number) => {
+      const delta = getSignedDelta(idx, posRef.current, total);
+      animateToPosition(posRef.current + delta);
+    },
+    [animateToPosition, total]
+  );
+
+  // Loop contínuo 60fps via gsap.ticker (gira continuamente como as faixas vermelhas + inércia de drag)
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth <= 768);
-    const onVisibility = () => setIsTabHidden(document.hidden);
+    const onResize = () => {
+      isMobileRef.current = window.innerWidth <= 768;
+      renderCarouselFrame();
+    };
+    const onVisibility = () => {
+      isTabHiddenRef.current = document.hidden;
+    };
 
     onResize();
     onVisibility();
+
+    const tick = (_time: number, deltaTime: number) => {
+      const dt = Math.min(deltaTime / 1000, 0.05);
+
+      if (!isDraggingRef.current && !navTweenRef.current) {
+        // Aplica inércia residual após soltar o drag
+        if (Math.abs(velocityRef.current) > 0.002) {
+          posRef.current += velocityRef.current * dt;
+          velocityRef.current *= Math.pow(0.06, dt); // desaceleração suave
+        } else {
+          velocityRef.current = 0;
+          const canAutoSpin =
+            !prefersReducedMotion() &&
+            !isHoveredRef.current &&
+            !isModalOpenRef.current &&
+            !isTabHiddenRef.current &&
+            isInViewRef.current;
+
+          if (canAutoSpin) {
+            posRef.current += AUTO_SPIN_SPEED * dt;
+          }
+        }
+      }
+
+      renderCarouselFrame();
+    };
+
+    gsap.ticker.add(tick);
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
+      gsap.ticker.remove(tick);
+      navTweenRef.current?.kill();
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [renderCarouselFrame]);
 
-  // Monitora visibilidade da seção na viewport para pausar auto-rotação fora da tela
+  // Monitora se a seção está na viewport
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
     const st = ScrollTrigger.create({
       trigger: section,
-      start: 'top 90%',
-      end: 'bottom 10%',
-      onEnter: () => setIsInView(true),
-      onEnterBack: () => setIsInView(true),
-      onLeave: () => setIsInView(false),
-      onLeaveBack: () => setIsInView(false),
+      start: 'top 92%',
+      end: 'bottom 8%',
+      onEnter: () => {
+        isInViewRef.current = true;
+      },
+      onEnterBack: () => {
+        isInViewRef.current = true;
+      },
+      onLeave: () => {
+        isInViewRef.current = false;
+      },
+      onLeaveBack: () => {
+        isInViewRef.current = false;
+      },
     });
 
     return () => st.kill();
   }, []);
-
-  // Posiciona e anima todos os 6 cards em 3D (0.65s cubic-bezier(0.22, 1, 0.36, 1))
-  const layoutCards = useCallback(
-    (immediate = false) => {
-      const reduced = prefersReducedMotion();
-
-      cardRefs.current.forEach((card, idx) => {
-        if (!card) return;
-        const offset = getCircularOffset(idx, activeIndex, total);
-
-        if (reduced) {
-          gsap.to(card, {
-            x: 0,
-            y: 0,
-            z: 0,
-            rotationY: 0,
-            scale: 1,
-            opacity: offset === 0 ? 1 : 0,
-            filter: 'blur(0px)',
-            zIndex: offset === 0 ? 30 : 1,
-            duration: immediate ? 0 : 0.2,
-            ease: 'power2.out',
-            overwrite: 'auto',
-          });
-          return;
-        }
-
-        if (isMobile) {
-          const step = Math.min(window.innerWidth * 0.92, 370);
-          const isCenter = offset === 0;
-          gsap.to(card, {
-            x: offset * step,
-            y: 0,
-            z: 0,
-            rotationY: 0,
-            scale: isCenter ? 1 : 0.94,
-            opacity: isCenter ? 1 : Math.abs(offset) === 1 ? 0.25 : 0,
-            filter: 'blur(0px)',
-            zIndex: isCenter ? 30 : 10,
-            duration: immediate ? 0 : 0.5,
-            ease: EDITORIAL_EASE,
-            force3D: true,
-            overwrite: 'auto',
-          });
-          return;
-        }
-
-        // Desktop 3D coverflow orbital
-        let x = 0;
-        let z = 0;
-        let rotationY = 0;
-        let scale = 1;
-        let opacity = 1;
-        let blur = 0;
-        let zIndex = 30;
-
-        if (offset === 0) {
-          x = 0;
-          z = 0;
-          rotationY = 0;
-          scale = 1;
-          opacity = 1;
-          blur = 0;
-          zIndex = 30;
-        } else if (Math.abs(offset) === 1) {
-          x = offset * 396;
-          z = -170;
-          rotationY = offset * -24;
-          scale = 0.86;
-          opacity = 0.55;
-          blur = 2.5;
-          zIndex = 20;
-        } else if (Math.abs(offset) === 2) {
-          x = offset * 336;
-          z = -330;
-          rotationY = offset * -34;
-          scale = 0.72;
-          opacity = 0.16;
-          blur = 5;
-          zIndex = 10;
-        } else {
-          // offset === 3 (oposto traseiro)
-          x = 0;
-          z = -440;
-          rotationY = 0;
-          scale = 0.62;
-          opacity = 0;
-          blur = 6;
-          zIndex = 1;
-        }
-
-        gsap.to(card, {
-          x,
-          y: 0,
-          z,
-          rotationY,
-          scale,
-          opacity,
-          filter: `blur(${blur}px)`,
-          zIndex,
-          duration: immediate ? 0 : 0.65,
-          ease: EDITORIAL_EASE,
-          force3D: true,
-          overwrite: 'auto',
-        });
-      });
-    },
-    [activeIndex, isMobile, total]
-  );
-
-  // Atualiza layout 3D ao mudar activeIndex ou breakpoint
-  useEffect(() => {
-    layoutCards(false);
-  }, [layoutCards]);
-
-  // Posição inicial sem flash
-  useEffect(() => {
-    layoutCards(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Auto-rotação (4800ms) sincronizada com barra de progresso scaleX(0 → 1) linear
-  const shouldPause =
-    isHovered || isDragging || selectedProject !== null || !isInView || isTabHidden;
-
-  useEffect(() => {
-    const fill = progressFillRef.current;
-    autoTweenRef.current?.kill();
-    autoTweenRef.current = null;
-
-    if (prefersReducedMotion()) {
-      if (fill) {
-        gsap.set(fill, { scaleX: (activeIndex + 1) / total });
-      }
-      return;
-    }
-
-    if (!fill) return;
-
-    const tween = gsap.fromTo(
-      fill,
-      { scaleX: 0 },
-      {
-        scaleX: 1,
-        duration: AUTO_ROTATE_SECONDS,
-        ease: 'none',
-        force3D: true,
-        onComplete: () => {
-          setActiveIndex((prev) => (prev + 1) % total);
-        },
-      }
-    );
-
-    if (shouldPause) {
-      tween.pause();
-    }
-
-    autoTweenRef.current = tween;
-
-    return () => {
-      tween.kill();
-    };
-    // Reinicia apenas quando o slide muda; pause/resume é tratado no effect abaixo
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeIndex, total]);
-
-  // Pausa / retoma a barra + timer sem zerar o progresso acumulado
-  useEffect(() => {
-    const tween = autoTweenRef.current;
-    if (!tween) return;
-    if (shouldPause) {
-      tween.pause();
-    } else {
-      tween.resume();
-    }
-  }, [shouldPause]);
 
   // Reveal de entrada da seção via GSAP ScrollTrigger
   useEffect(() => {
@@ -567,7 +570,7 @@ export default function Projects() {
     return () => mm.revert();
   }, []);
 
-  // Modal Estudo de Caso (320ms ease-out, crossfade + translateY 12px → 0)
+  // Modal Estudo de Caso (320ms ease-out)
   useEffect(() => {
     if (!selectedProject) return;
 
@@ -602,41 +605,59 @@ export default function Projects() {
     };
   }, [selectedProject]);
 
-  // Drag / Swipe horizontal (diferencia drag de clique)
+  // Drag ao vivo em tempo real (mouse e touch) + inércia suave ao soltar
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    pointerDownRef.current = true;
+    navTweenRef.current?.kill();
+    navTweenRef.current = null;
+
+    isDraggingRef.current = true;
     hasDraggedRef.current = false;
-    dragStartXRef.current = e.clientX;
     setIsDragging(true);
+
+    dragStartXRef.current = e.clientX;
+    lastPointerXRef.current = e.clientX;
+    lastPointerTimeRef.current = performance.now();
+    velocityRef.current = 0;
+
+    stageRef.current?.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointerDownRef.current) return;
-    const deltaX = e.clientX - dragStartXRef.current;
-    if (Math.abs(deltaX) > 6) {
+    if (!isDraggingRef.current) return;
+
+    const totalDelta = e.clientX - dragStartXRef.current;
+    if (Math.abs(totalDelta) > 6) {
       hasDraggedRef.current = true;
     }
+
+    const now = performance.now();
+    const dt = Math.max(0.008, (now - lastPointerTimeRef.current) / 1000);
+    const dx = e.clientX - lastPointerXRef.current;
+    const pixelsPerCard = isMobileRef.current ? 280 : 380;
+    const cardDelta = -dx / pixelsPerCard;
+
+    posRef.current += cardDelta;
+    velocityRef.current = Math.max(-6, Math.min(6, cardDelta / dt));
+
+    lastPointerXRef.current = e.clientX;
+    lastPointerTimeRef.current = now;
   };
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointerDownRef.current) return;
-    pointerDownRef.current = false;
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
     setIsDragging(false);
 
-    const deltaX = e.clientX - dragStartXRef.current;
-    if (Math.abs(deltaX) >= 48) {
-      if (deltaX < 0) {
-        goNext();
-      } else {
-        goPrev();
-      }
+    if (stageRef.current?.hasPointerCapture(e.pointerId)) {
+      stageRef.current.releasePointerCapture(e.pointerId);
     }
-  };
 
-  const handlePointerCancel = () => {
-    pointerDownRef.current = false;
-    setIsDragging(false);
+    if (prefersReducedMotion()) {
+      velocityRef.current = 0;
+      posRef.current = Math.round(posRef.current);
+      renderCarouselFrame();
+    }
   };
 
   // Teclado ArrowLeft / ArrowRight
@@ -650,18 +671,19 @@ export default function Projects() {
     }
   };
 
-  // Hover no card central e nos cards laterais ±1
-  const handleCardEnter = (card: HTMLElement, offset: number) => {
-    if (pointerDownRef.current) return;
-    const reduced = prefersReducedMotion();
+  // Hover no card (zoom mockup + botão [↗] invertido)
+  const handleCardEnter = (card: HTMLElement, idx: number) => {
+    hoveredCardIdxRef.current = idx;
+    if (isDraggingRef.current) return;
 
-    if (offset === 0) {
+    const reduced = prefersReducedMotion();
+    const delta = Math.abs(getSignedDelta(idx, posRef.current, total));
+    if (delta < 0.45) {
       const mockupEl = card.querySelector('.mockup-body');
       const btnEl = card.querySelector('.btn-card-arrow');
       const arrowEl = card.querySelector('.btn-card-arrow-icon');
 
       if (!reduced) {
-        gsap.to(card, { y: -4, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
         if (mockupEl) {
           gsap.to(mockupEl, { scale: 1.03, duration: 0.45, ease: 'power2.out', force3D: true, overwrite: 'auto' });
         }
@@ -680,51 +702,33 @@ export default function Projects() {
           overwrite: 'auto',
         });
       }
-    } else if (Math.abs(offset) === 1 && !isMobile && !reduced) {
-      // Hover cards ±1: opacity 0.55 → 0.78, blur(2.5px) → blur(1px) em 220ms ease-out
-      gsap.to(card, {
-        opacity: 0.78,
-        filter: 'blur(1px)',
-        duration: 0.22,
+    }
+  };
+
+  const handleCardLeave = (card: HTMLElement, idx: number) => {
+    if (hoveredCardIdxRef.current === idx) {
+      hoveredCardIdxRef.current = null;
+    }
+
+    const mockupEl = card.querySelector('.mockup-body');
+    const btnEl = card.querySelector('.btn-card-arrow');
+    const arrowEl = card.querySelector('.btn-card-arrow-icon');
+
+    if (mockupEl) {
+      gsap.to(mockupEl, { scale: 1, duration: 0.45, ease: 'power2.out', force3D: true, overwrite: 'auto' });
+    }
+    if (btnEl) {
+      gsap.to(btnEl, {
+        backgroundColor: '#131317',
+        borderColor: 'rgba(248, 248, 246, 0.14)',
+        color: '#E11D2E',
+        duration: 0.2,
         ease: 'power2.out',
         overwrite: 'auto',
       });
     }
-  };
-
-  const handleCardLeave = (card: HTMLElement, offset: number) => {
-    const reduced = prefersReducedMotion();
-
-    if (offset === 0) {
-      const mockupEl = card.querySelector('.mockup-body');
-      const btnEl = card.querySelector('.btn-card-arrow');
-      const arrowEl = card.querySelector('.btn-card-arrow-icon');
-
-      gsap.to(card, { y: 0, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
-      if (mockupEl) {
-        gsap.to(mockupEl, { scale: 1, duration: 0.45, ease: 'power2.out', force3D: true, overwrite: 'auto' });
-      }
-      if (btnEl) {
-        gsap.to(btnEl, {
-          backgroundColor: '#131317',
-          borderColor: 'rgba(248, 248, 246, 0.14)',
-          color: '#E11D2E',
-          duration: 0.2,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
-      }
-      if (arrowEl) {
-        gsap.to(arrowEl, { x: 0, y: 0, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
-      }
-    } else if (Math.abs(offset) === 1 && !isMobile && !reduced) {
-      gsap.to(card, {
-        opacity: 0.55,
-        filter: 'blur(2.5px)',
-        duration: 0.22,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
+    if (arrowEl) {
+      gsap.to(arrowEl, { x: 0, y: 0, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
     }
   };
 
@@ -763,8 +767,12 @@ export default function Projects() {
             {/* Controles Topo Direito: Contador 01 / 06 + Setas 40×40px (loop infinito) */}
             <div
               className="carousel-controls"
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
+              onMouseEnter={() => {
+                isHoveredRef.current = true;
+              }}
+              onMouseLeave={() => {
+                isHoveredRef.current = false;
+              }}
             >
               <div className="carousel-counter" aria-live="polite">
                 <span className="carousel-counter-current">{formattedCurrent}</span>
@@ -793,13 +801,18 @@ export default function Projects() {
           </div>
         </div>
 
-        {/* Carrossel 3D com Rotação Automática */}
+        {/* Carrossel 3D Contínuo (gira continuamente + drag ao vivo com inércia) */}
         <div
           className="projects-3d-wrapper"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
+          onMouseEnter={() => {
+            isHoveredRef.current = true;
+          }}
+          onMouseLeave={() => {
+            isHoveredRef.current = false;
+          }}
         >
           <div
+            ref={stageRef}
             className={`projects-3d-stage ${isDragging ? 'is-dragging' : ''}`}
             role="region"
             aria-roledescription="carousel"
@@ -807,80 +820,76 @@ export default function Projects() {
             tabIndex={0}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerCancel}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
             onKeyDown={handleStageKeyDown}
           >
-            {projects.map((project, idx) => {
-              const offset = getCircularOffset(idx, activeIndex, total);
-              const isCenter = offset === 0;
-
-              return (
-                <article
-                  key={project.id}
-                  ref={(el) => {
-                    cardRefs.current[idx] = el;
-                  }}
-                  className={`project-3d-card ${isCenter ? 'is-center' : 'is-side'}`}
-                  data-interactive="true"
-                  aria-current={isCenter ? 'true' : undefined}
-                  onClick={() => {
-                    if (hasDraggedRef.current) {
-                      hasDraggedRef.current = false;
-                      return;
-                    }
-                    if (!isCenter) {
-                      setActiveIndex(idx);
-                      return;
-                    }
-                    setSelectedProject(project);
-                  }}
-                  onMouseEnter={(e) => handleCardEnter(e.currentTarget, offset)}
-                  onMouseLeave={(e) => handleCardLeave(e.currentTarget, offset)}
-                >
-                  <div className="project-window">
-                    <div className="project-window-bar">
-                      <div className="project-window-dots" aria-hidden="true">
-                        <span className="dot" />
-                        <span className="dot" />
-                        <span className="dot" />
-                      </div>
-                      <span className="project-window-url">{project.url}</span>
+            {projects.map((project, idx) => (
+              <article
+                key={project.id}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                className={`project-3d-card ${idx === activeIndex ? 'is-center' : 'is-side'}`}
+                data-interactive="true"
+                aria-current={idx === activeIndex ? 'true' : undefined}
+                onClick={() => {
+                  if (hasDraggedRef.current) {
+                    hasDraggedRef.current = false;
+                    return;
+                  }
+                  const dist = Math.abs(getSignedDelta(idx, posRef.current, total));
+                  if (dist >= 0.45) {
+                    goToIndex(idx);
+                    return;
+                  }
+                  setSelectedProject(project);
+                }}
+                onMouseEnter={(e) => handleCardEnter(e.currentTarget, idx)}
+                onMouseLeave={(e) => handleCardLeave(e.currentTarget, idx)}
+              >
+                <div className="project-window">
+                  <div className="project-window-bar">
+                    <div className="project-window-dots" aria-hidden="true">
+                      <span className="dot" />
+                      <span className="dot" />
+                      <span className="dot" />
                     </div>
-                    <div className="project-window-viewport">
-                      <ProjectMockup id={project.id} />
-                    </div>
+                    <span className="project-window-url">{project.url}</span>
                   </div>
-
-                  <div className="project-meta">
-                    <div className="project-title-row">
-                      <h3 className="project-title">{project.title}</h3>
-                      <button
-                        type="button"
-                        className="btn-card-arrow"
-                        aria-label={`Abrir estudo de caso: ${project.title}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (hasDraggedRef.current) return;
-                          setSelectedProject(project);
-                        }}
-                      >
-                        <span className="btn-card-arrow-icon" aria-hidden="true">↗</span>
-                      </button>
-                    </div>
-                    <p className="project-description">{project.description}</p>
-                    <p className="project-stack">{project.stack}</p>
+                  <div className="project-window-viewport">
+                    <ProjectMockup id={project.id} />
                   </div>
-                </article>
-              );
-            })}
+                </div>
+
+                <div className="project-meta">
+                  <div className="project-title-row">
+                    <h3 className="project-title">{project.title}</h3>
+                    <button
+                      type="button"
+                      className="btn-card-arrow"
+                      aria-label={`Abrir estudo de caso: ${project.title}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (hasDraggedRef.current) return;
+                        setSelectedProject(project);
+                      }}
+                    >
+                      <span className="btn-card-arrow-icon" aria-hidden="true">↗</span>
+                    </button>
+                  </div>
+                  <p className="project-description">{project.description}</p>
+                  <p className="project-stack">{project.stack}</p>
+                </div>
+              </article>
+            ))}
           </div>
 
           {/* Máscaras laterais 80px para #09090B */}
           <div className="projects-3d-fade projects-3d-fade--left" aria-hidden="true" />
           <div className="projects-3d-fade projects-3d-fade--right" aria-hidden="true" />
 
-          {/* Rodapé: Dots clicáveis + Barra de progresso 4800ms */}
+          {/* Rodapé: Dots clicáveis + Barra de progresso contínua */}
           <div className="carousel-footer">
             <div className="carousel-dots" role="tablist" aria-label="Selecionar projeto">
               {projects.map((project, idx) => {
@@ -893,7 +902,7 @@ export default function Projects() {
                     aria-selected={isActive}
                     aria-label={`Ir para ${project.title}`}
                     className={`carousel-dot ${isActive ? 'is-active' : ''}`}
-                    onClick={() => setActiveIndex(idx)}
+                    onClick={() => goToIndex(idx)}
                   />
                 );
               })}
