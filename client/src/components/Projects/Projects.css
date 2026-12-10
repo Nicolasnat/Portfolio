@@ -5,7 +5,7 @@
   overflow: hidden;
 }
 
-/* Bolsão Rubi Sutil + Cluster de dots #E11D2E (lado direito atrás da galeria) */
+/* Bolsão Rubi Sutil + Cluster de dots #E11D2E (32×32px, lado direito atrás da galeria) */
 .projects-backdrop {
   position: absolute;
   inset: 0;
@@ -33,7 +33,7 @@
   width: 440px;
   height: 440px;
   background-image: radial-gradient(circle, #E11D2E 1.2px, transparent 1.2px);
-  background-size: 24px 24px;
+  background-size: 32px 32px;
   opacity: 0.35;
   -webkit-mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.45) 46%, transparent 72%);
   mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.45) 46%, transparent 72%);
@@ -49,7 +49,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 48px;
-  margin-bottom: 52px;
+  margin-bottom: 36px;
 }
 
 .projects-title {
@@ -66,6 +66,13 @@
   color: var(--accent);
 }
 
+.projects-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 20px;
+}
+
 .projects-subtitle {
   max-width: 390px;
   font-size: 14px;
@@ -73,30 +80,196 @@
   color: var(--text-muted);
 }
 
-.projects-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 44px 28px;
+/* =========================================================
+   CONTROLES TOPO DIREITO (Contador 01 / 06 + Setas 40×40px)
+   ========================================================= */
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
-/* Cards animados via GSAP (hover, reveal e parallax na coluna central) */
-.project-card {
+.carousel-counter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.carousel-counter-current {
+  color: #E11D2E;
+}
+
+.carousel-counter-total {
+  color: #8E8E96;
+}
+
+.carousel-nav-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.carousel-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #131317;
+  border: 1px solid rgba(248, 248, 246, 0.14);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 180ms ease-out, background 180ms ease-out;
+}
+
+.carousel-nav-btn:hover {
+  border-color: #E11D2E;
+  background: rgba(225, 29, 46, 0.14);
+}
+
+.carousel-nav-btn:focus-visible,
+.projects-3d-stage:focus-visible,
+.carousel-dot:focus-visible {
+  outline: 2px solid #E11D2E;
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   CARROSSEL 3D — WRAPPER, STAGE & CARDS
+   ========================================================= */
+.projects-3d-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.projects-3d-stage {
+  position: relative;
+  height: 500px;
+  width: 100%;
+  perspective: 1200px;
+  perspective-origin: 50% 45%;
+  transform-style: preserve-3d;
+  overflow: visible;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.projects-3d-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.project-3d-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 480px;
+  margin-left: -240px;
+  margin-top: -215px;
+  padding: 18px;
+  background: #131317;
+  border-radius: 14px;
+  border: 1px solid rgba(248, 248, 246, 0.08);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+  cursor: pointer;
+  transition: border-color 280ms ease, box-shadow 280ms ease;
+}
+
+/* Card Central (offset === 0): borda carmesim + glow carmesim */
+.project-3d-card.is-center {
+  border-color: rgba(225, 29, 46, 0.55);
+  box-shadow:
+    0 24px 64px -16px rgba(225, 29, 46, 0.24),
+    0 0 0 1px rgba(225, 29, 46, 0.18);
+}
+
+/* Máscaras laterais 80px para #09090B */
+.projects-3d-fade {
+  position: absolute;
+  top: 0;
+  bottom: 64px;
+  width: 80px;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.projects-3d-fade--left {
+  left: 0;
+  background: linear-gradient(90deg, #09090B 0%, rgba(9, 9, 11, 0) 100%);
+}
+
+.projects-3d-fade--right {
+  right: 0;
+  background: linear-gradient(270deg, #09090B 0%, rgba(9, 9, 11, 0) 100%);
+}
+
+/* =========================================================
+   RODAPÉ DO CARROSSEL — DOTS + BARRA DE PROGRESSO 2px
+   ========================================================= */
+.carousel-footer {
+  margin-top: 20px;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
+  align-items: center;
+  gap: 18px;
 }
 
-.project-window-parallax {
+.carousel-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(248, 248, 246, 0.22);
+  transition:
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 200ms ease;
+}
+
+.carousel-dot:hover {
+  background: rgba(248, 248, 246, 0.45);
+}
+
+.carousel-dot.is-active {
+  width: 24px;
+  background: #E11D2E;
+}
+
+.carousel-progress-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(248, 248, 246, 0.1);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.carousel-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: #E11D2E;
+  transform-origin: left center;
+  transform: scaleX(0);
   will-change: transform;
 }
 
-/* Browser Window Mockup Frame (10px radius) */
+/* Browser Window Mockup Frame (10px radius interno) */
 .project-window {
-  background: var(--surface);
+  background: #0D0D11;
   border: 1px solid var(--border);
-  border-radius: var(--radius-media);
+  border-radius: 10px;
   overflow: hidden;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .project-window-viewport {
@@ -104,7 +277,7 @@
 }
 
 .project-window-bar {
-  height: 28px;
+  height: 26px;
   padding: 0 12px;
   background: #17171C;
   border-bottom: 1px solid var(--border);
@@ -142,7 +315,7 @@
 
 .mockup-body {
   padding: 16px;
-  height: 210px;
+  height: 214px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -456,12 +629,12 @@
   background: #17171C;
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 16px 12px 12px;
+  padding: 14px 12px 10px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 8px;
-  height: 92px;
+  height: 88px;
 }
 
 .m-nicflix-progress {
@@ -496,7 +669,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .project-title {
@@ -509,19 +682,19 @@
 
 .project-description {
   font-size: 13.5px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--text-muted);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .project-stack {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--accent);
   letter-spacing: 0.01em;
 }
 
-/* Transição para Estudo de Caso (animada via GSAP 320ms ease-out) */
+/* Modal Estudo de Caso (animado via GSAP 320ms ease-out) */
 .case-study-overlay {
   position: fixed;
   inset: 0;
@@ -626,23 +799,16 @@
   justify-content: flex-end;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .case-study-dialog {
-    animation: caseOverlayIn 240ms ease forwards;
-  }
-}
-
-@media (max-width: 1080px) {
-  .projects-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .projects-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 20px;
+    gap: 24px;
+  }
+
+  .projects-header-right {
+    align-items: flex-start;
+    width: 100%;
   }
 
   .projects-title {
@@ -655,12 +821,42 @@
   }
 }
 
-@media (max-width: 640px) {
-  .projects-grid {
-    grid-template-columns: 1fr;
+/* Mobile (≤ 768px): 1 card central min(88vw, 350px), sem rotateY/blur */
+@media (max-width: 768px) {
+  .projects-3d-stage {
+    height: 460px;
+    perspective: none;
+    transform-style: flat;
+    overflow: hidden;
+  }
+
+  .project-3d-card {
+    width: min(88vw, 350px);
+    margin-left: calc(min(88vw, 350px) * -0.5);
+    margin-top: -205px;
+    padding: 14px;
+  }
+
+  .projects-3d-fade {
+    display: none;
+  }
+
+  .mockup-body {
+    height: 196px;
   }
 
   .case-study-dialog {
     padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-3d-stage {
+    perspective: none;
+    transform-style: flat;
+  }
+
+  .carousel-dot {
+    transition: background 200ms ease;
   }
 }

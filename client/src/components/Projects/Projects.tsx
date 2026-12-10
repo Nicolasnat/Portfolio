@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { EDITORIAL_EASE, gsap, prefersReducedMotion } from '../../lib/gsap';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { EDITORIAL_EASE, gsap, prefersReducedMotion, ScrollTrigger } from '../../lib/gsap';
 import './Projects.css';
 
 type ProjectId = 'origem' | 'eshop' | 'dive' | 'invita' | 'nexus' | 'nicflix';
@@ -16,6 +16,8 @@ interface Project {
   contribution: string;
 }
 
+const AUTO_ROTATE_SECONDS = 4.8; // 4800ms por slide
+
 const projects: Project[] = [
   {
     id: 'origem',
@@ -23,14 +25,14 @@ const projects: Project[] = [
     url: 'origem.cesar.school / catalogo',
     description:
       'Marketplace de artesanato pernambucano desenvolvido em equipe, unindo catálogo digital, fluxo de compra e rastreabilidade de pedidos.',
-    stack: 'Next.js · TypeScript · Node.js · Prisma',
-    href: 'https://github.com/SamaraO20/Projeto-Integrador-Origem',
+    stack: 'Next.js · TypeScript · Node.js · Prisma · PostgreSQL',
+    href: 'https://github.com/Samara020/Projeto-Integrador-Origem',
     problem:
       'Artesãos pernambucanos enfrentam barreiras para estruturar um marketplace confiável com histórico claro de pedidos.',
     solution:
       'Construção colaborativa na CESAR School em Next.js, TypeScript, Node.js, Prisma ORM e PostgreSQL — cobrindo catálogo de peças, carrinho, histórico e detalhamento de cada compra.',
     contribution:
-      'Atuação documentada no ajuste da numeração dos pedidos exibida tanto no histórico quanto na tela individual de detalhe (github.com/SamaraO20/Projeto-Integrador-Origem).',
+      'Atuação documentada no ajuste da numeração dos pedidos exibida tanto no histórico quanto na tela individual de detalhe (github.com/Samara020/Projeto-Integrador-Origem).',
   },
   {
     id: 'eshop',
@@ -103,6 +105,12 @@ const projects: Project[] = [
       'Implementação completa em HTML, CSS e JavaScript puro com foco em clareza visual e navegação fluida.',
   },
 ];
+
+function getCircularOffset(index: number, activeIndex: number, total: number): number {
+  let offset = (index - activeIndex + total) % total;
+  if (offset > total / 2) offset -= total;
+  return offset;
+}
 
 function ProjectMockup({ id }: { id: ProjectId }) {
   switch (id) {
@@ -250,11 +258,248 @@ function ProjectMockup({ id }: { id: ProjectId }) {
 
 export default function Projects() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const progressFillRef = useRef<HTMLDivElement | null>(null);
+  const autoTweenRef = useRef<gsap.core.Tween | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  // Drag / swipe state
+  const pointerDownRef = useRef(false);
+  const hasDraggedRef = useRef(false);
+  const dragStartXRef = useRef(0);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
+  );
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  // 2. REVEAL NO SCROLL + 5. PARALLAX 2D (coluna central) via GSAP ScrollTrigger
+  const total = projects.length;
+
+  const goNext = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % total);
+  }, [total]);
+
+  const goPrev = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + total) % total);
+  }, [total]);
+
+  // Monitora breakpoint mobile (≤ 768px) e document.hidden
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    const onVisibility = () => setIsTabHidden(document.hidden);
+
+    onResize();
+    onVisibility();
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  // Monitora visibilidade da seção na viewport para pausar auto-rotação fora da tela
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const st = ScrollTrigger.create({
+      trigger: section,
+      start: 'top 90%',
+      end: 'bottom 10%',
+      onEnter: () => setIsInView(true),
+      onEnterBack: () => setIsInView(true),
+      onLeave: () => setIsInView(false),
+      onLeaveBack: () => setIsInView(false),
+    });
+
+    return () => st.kill();
+  }, []);
+
+  // Posiciona e anima todos os 6 cards em 3D (0.65s cubic-bezier(0.22, 1, 0.36, 1))
+  const layoutCards = useCallback(
+    (immediate = false) => {
+      const reduced = prefersReducedMotion();
+
+      cardRefs.current.forEach((card, idx) => {
+        if (!card) return;
+        const offset = getCircularOffset(idx, activeIndex, total);
+
+        if (reduced) {
+          gsap.to(card, {
+            x: 0,
+            y: 0,
+            z: 0,
+            rotationY: 0,
+            scale: 1,
+            opacity: offset === 0 ? 1 : 0,
+            filter: 'blur(0px)',
+            zIndex: offset === 0 ? 30 : 1,
+            duration: immediate ? 0 : 0.2,
+            ease: 'power2.out',
+            overwrite: 'auto',
+          });
+          return;
+        }
+
+        if (isMobile) {
+          const step = Math.min(window.innerWidth * 0.92, 370);
+          const isCenter = offset === 0;
+          gsap.to(card, {
+            x: offset * step,
+            y: 0,
+            z: 0,
+            rotationY: 0,
+            scale: isCenter ? 1 : 0.94,
+            opacity: isCenter ? 1 : Math.abs(offset) === 1 ? 0.25 : 0,
+            filter: 'blur(0px)',
+            zIndex: isCenter ? 30 : 10,
+            duration: immediate ? 0 : 0.5,
+            ease: EDITORIAL_EASE,
+            force3D: true,
+            overwrite: 'auto',
+          });
+          return;
+        }
+
+        // Desktop 3D coverflow orbital
+        let x = 0;
+        let z = 0;
+        let rotationY = 0;
+        let scale = 1;
+        let opacity = 1;
+        let blur = 0;
+        let zIndex = 30;
+
+        if (offset === 0) {
+          x = 0;
+          z = 0;
+          rotationY = 0;
+          scale = 1;
+          opacity = 1;
+          blur = 0;
+          zIndex = 30;
+        } else if (Math.abs(offset) === 1) {
+          x = offset * 396;
+          z = -170;
+          rotationY = offset * -24;
+          scale = 0.86;
+          opacity = 0.55;
+          blur = 2.5;
+          zIndex = 20;
+        } else if (Math.abs(offset) === 2) {
+          x = offset * 336;
+          z = -330;
+          rotationY = offset * -34;
+          scale = 0.72;
+          opacity = 0.16;
+          blur = 5;
+          zIndex = 10;
+        } else {
+          // offset === 3 (oposto traseiro)
+          x = 0;
+          z = -440;
+          rotationY = 0;
+          scale = 0.62;
+          opacity = 0;
+          blur = 6;
+          zIndex = 1;
+        }
+
+        gsap.to(card, {
+          x,
+          y: 0,
+          z,
+          rotationY,
+          scale,
+          opacity,
+          filter: `blur(${blur}px)`,
+          zIndex,
+          duration: immediate ? 0 : 0.65,
+          ease: EDITORIAL_EASE,
+          force3D: true,
+          overwrite: 'auto',
+        });
+      });
+    },
+    [activeIndex, isMobile, total]
+  );
+
+  // Atualiza layout 3D ao mudar activeIndex ou breakpoint
+  useEffect(() => {
+    layoutCards(false);
+  }, [layoutCards]);
+
+  // Posição inicial sem flash
+  useEffect(() => {
+    layoutCards(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-rotação (4800ms) sincronizada com barra de progresso scaleX(0 → 1) linear
+  const shouldPause =
+    isHovered || isDragging || selectedProject !== null || !isInView || isTabHidden;
+
+  useEffect(() => {
+    const fill = progressFillRef.current;
+    autoTweenRef.current?.kill();
+    autoTweenRef.current = null;
+
+    if (prefersReducedMotion()) {
+      if (fill) {
+        gsap.set(fill, { scaleX: (activeIndex + 1) / total });
+      }
+      return;
+    }
+
+    if (!fill) return;
+
+    const tween = gsap.fromTo(
+      fill,
+      { scaleX: 0 },
+      {
+        scaleX: 1,
+        duration: AUTO_ROTATE_SECONDS,
+        ease: 'none',
+        force3D: true,
+        onComplete: () => {
+          setActiveIndex((prev) => (prev + 1) % total);
+        },
+      }
+    );
+
+    if (shouldPause) {
+      tween.pause();
+    }
+
+    autoTweenRef.current = tween;
+
+    return () => {
+      tween.kill();
+    };
+    // Reinicia apenas quando o slide muda; pause/resume é tratado no effect abaixo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeIndex, total]);
+
+  // Pausa / retoma a barra + timer sem zerar o progresso acumulado
+  useEffect(() => {
+    const tween = autoTweenRef.current;
+    if (!tween) return;
+    if (shouldPause) {
+      tween.pause();
+    } else {
+      tween.resume();
+    }
+  }, [shouldPause]);
+
+  // Reveal de entrada da seção via GSAP ScrollTrigger
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -263,18 +508,17 @@ export default function Projects() {
 
     mm.add(
       {
-        desktopMotion: '(min-width: 1081px) and (prefers-reduced-motion: no-preference)',
-        compactMotion: '(max-width: 1080px) and (prefers-reduced-motion: no-preference)',
-        reduceMotion: '(prefers-reduced-motion: reduce)',
+        motion: '(prefers-reduced-motion: no-preference)',
+        reduce: '(prefers-reduced-motion: reduce)',
       },
       (context) => {
-        const { desktopMotion, reduceMotion } = context.conditions ?? {};
+        const { reduce } = context.conditions ?? {};
         const header = section.querySelector('.projects-header');
-        const cards = section.querySelectorAll('.project-card');
+        const wrapper = section.querySelector('.projects-3d-wrapper');
 
-        if (reduceMotion) {
+        if (reduce) {
           gsap.fromTo(
-            [header, ...cards].filter(Boolean),
+            [header, wrapper].filter(Boolean),
             { opacity: 0 },
             {
               opacity: 1,
@@ -301,40 +545,18 @@ export default function Projects() {
           );
         }
 
-        gsap.fromTo(
-          cards,
-          { y: 20, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.56,
-            stagger: 0.08,
-            ease: EDITORIAL_EASE,
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: section.querySelector('.projects-grid'),
-              start: 'top 85%',
-              once: true,
-            },
-          }
-        );
-
-        // Parallax diferencial ±24px (translate3d) apenas nas molduras da coluna central
-        if (desktopMotion) {
-          const centerFrames = section.querySelectorAll('.project-window-parallax');
+        if (wrapper) {
           gsap.fromTo(
-            centerFrames,
-            { y: -24 },
+            wrapper,
+            { y: 20, opacity: 0 },
             {
-              y: 24,
-              ease: 'none',
-              force3D: true,
-              scrollTrigger: {
-                trigger: section.querySelector('.projects-grid'),
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-              },
+              y: 0,
+              opacity: 1,
+              duration: 0.56,
+              delay: 0.08,
+              ease: EDITORIAL_EASE,
+              clearProps: 'transform',
+              scrollTrigger: { trigger: section, start: 'top 85%', once: true },
             }
           );
         }
@@ -345,7 +567,7 @@ export default function Projects() {
     return () => mm.revert();
   }, []);
 
-  // Transição para Estudo de Caso (320ms ease-out, crossfade + translateY(12px → 0)) via GSAP
+  // Modal Estudo de Caso (320ms ease-out, crossfade + translateY 12px → 0)
   useEffect(() => {
     if (!selectedProject) return;
 
@@ -380,32 +602,125 @@ export default function Projects() {
     };
   }, [selectedProject]);
 
-  // 4. HOVER NOS PROJETOS — gsap.to
-  const handleCardEnter = (card: HTMLElement) => {
-    const reduced = prefersReducedMotion();
-    const windowEl = card.querySelector('.project-window');
-    const mockupEl = card.querySelector('.mockup-body');
-    const btnEl = card.querySelector('.btn-card-arrow');
-    const arrowEl = card.querySelector('.btn-card-arrow-icon');
+  // Drag / Swipe horizontal (diferencia drag de clique)
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pointerDownRef.current = true;
+    hasDraggedRef.current = false;
+    dragStartXRef.current = e.clientX;
+    setIsDragging(true);
+  };
 
-    if (!reduced) {
-      gsap.to(card, { y: -4, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerDownRef.current) return;
+    const deltaX = e.clientX - dragStartXRef.current;
+    if (Math.abs(deltaX) > 6) {
+      hasDraggedRef.current = true;
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerDownRef.current) return;
+    pointerDownRef.current = false;
+    setIsDragging(false);
+
+    const deltaX = e.clientX - dragStartXRef.current;
+    if (Math.abs(deltaX) >= 48) {
+      if (deltaX < 0) {
+        goNext();
+      } else {
+        goPrev();
+      }
+    }
+  };
+
+  const handlePointerCancel = () => {
+    pointerDownRef.current = false;
+    setIsDragging(false);
+  };
+
+  // Teclado ArrowLeft / ArrowRight
+  const handleStageKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goNext();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goPrev();
+    }
+  };
+
+  // Hover no card central e nos cards laterais ±1
+  const handleCardEnter = (card: HTMLElement, offset: number) => {
+    if (pointerDownRef.current) return;
+    const reduced = prefersReducedMotion();
+
+    if (offset === 0) {
+      const mockupEl = card.querySelector('.mockup-body');
+      const btnEl = card.querySelector('.btn-card-arrow');
+      const arrowEl = card.querySelector('.btn-card-arrow-icon');
+
+      if (!reduced) {
+        gsap.to(card, { y: -4, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
+        if (mockupEl) {
+          gsap.to(mockupEl, { scale: 1.03, duration: 0.45, ease: 'power2.out', force3D: true, overwrite: 'auto' });
+        }
+        if (arrowEl) {
+          gsap.to(arrowEl, { x: 2, y: -2, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
+        }
+      }
+
+      if (btnEl) {
+        gsap.to(btnEl, {
+          backgroundColor: '#E11D2E',
+          borderColor: '#E11D2E',
+          color: '#FFFFFF',
+          duration: 0.2,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      }
+    } else if (Math.abs(offset) === 1 && !isMobile && !reduced) {
+      // Hover cards ±1: opacity 0.55 → 0.78, blur(2.5px) → blur(1px) em 220ms ease-out
+      gsap.to(card, {
+        opacity: 0.78,
+        filter: 'blur(1px)',
+        duration: 0.22,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    }
+  };
+
+  const handleCardLeave = (card: HTMLElement, offset: number) => {
+    const reduced = prefersReducedMotion();
+
+    if (offset === 0) {
+      const mockupEl = card.querySelector('.mockup-body');
+      const btnEl = card.querySelector('.btn-card-arrow');
+      const arrowEl = card.querySelector('.btn-card-arrow-icon');
+
+      gsap.to(card, { y: 0, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
       if (mockupEl) {
-        gsap.to(mockupEl, { scale: 1.03, duration: 0.45, ease: 'power2.out', force3D: true, overwrite: 'auto' });
+        gsap.to(mockupEl, { scale: 1, duration: 0.45, ease: 'power2.out', force3D: true, overwrite: 'auto' });
+      }
+      if (btnEl) {
+        gsap.to(btnEl, {
+          backgroundColor: '#131317',
+          borderColor: 'rgba(248, 248, 246, 0.14)',
+          color: '#E11D2E',
+          duration: 0.2,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
       }
       if (arrowEl) {
-        gsap.to(arrowEl, { x: 2, y: -2, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
+        gsap.to(arrowEl, { x: 0, y: 0, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
       }
-    }
-
-    if (windowEl) {
-      gsap.to(windowEl, { borderColor: '#E11D2E', duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
-    }
-    if (btnEl) {
-      gsap.to(btnEl, {
-        backgroundColor: '#E11D2E',
-        borderColor: '#E11D2E',
-        color: '#FFFFFF',
+    } else if (Math.abs(offset) === 1 && !isMobile && !reduced) {
+      gsap.to(card, {
+        opacity: 0.55,
+        filter: 'blur(2.5px)',
         duration: 0.22,
         ease: 'power2.out',
         overwrite: 'auto',
@@ -413,37 +728,12 @@ export default function Projects() {
     }
   };
 
-  const handleCardLeave = (card: HTMLElement) => {
-    const windowEl = card.querySelector('.project-window');
-    const mockupEl = card.querySelector('.mockup-body');
-    const btnEl = card.querySelector('.btn-card-arrow');
-    const arrowEl = card.querySelector('.btn-card-arrow-icon');
-
-    gsap.to(card, { y: 0, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
-    if (mockupEl) {
-      gsap.to(mockupEl, { scale: 1, duration: 0.45, ease: 'power2.out', force3D: true, overwrite: 'auto' });
-    }
-    if (windowEl) {
-      gsap.to(windowEl, { borderColor: 'rgba(248, 248, 246, 0.08)', duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
-    }
-    if (btnEl) {
-      gsap.to(btnEl, {
-        backgroundColor: '#131317',
-        borderColor: 'rgba(248, 248, 246, 0.14)',
-        color: '#E11D2E',
-        duration: 0.22,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
-    }
-    if (arrowEl) {
-      gsap.to(arrowEl, { x: 0, y: 0, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
-    }
-  };
+  const formattedCurrent = String(activeIndex + 1).padStart(2, '0');
+  const formattedTotal = String(total).padStart(2, '0');
 
   return (
     <section className="projects-section" id="projetos" ref={sectionRef}>
-      {/* Bolsão Rubi Sutil + Cluster de dots #E11D2E atrás do lado direito da galeria */}
+      {/* Bolsão Rubi Sutil + Cluster de dots #E11D2E (32×32px) atrás do lado direito da galeria */}
       <div className="projects-backdrop" aria-hidden="true">
         <div className="projects-ruby-pocket" />
         <div className="projects-dot-cluster" />
@@ -463,26 +753,91 @@ export default function Projects() {
             </h2>
           </div>
 
-          <p className="projects-subtitle">
-            Aplicações reais desenvolvidas na CESAR School, Focus Solutions e
-            estudos pessoais. Cada projeto comunica contexto, contribuição
-            verificada e stack.
-          </p>
+          <div className="projects-header-right">
+            <p className="projects-subtitle">
+              Aplicações reais desenvolvidas na CESAR School, Focus Solutions e
+              estudos pessoais. Cada projeto comunica contexto, contribuição
+              verificada e stack.
+            </p>
+
+            {/* Controles Topo Direito: Contador 01 / 06 + Setas 40×40px (loop infinito) */}
+            <div
+              className="carousel-controls"
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+            >
+              <div className="carousel-counter" aria-live="polite">
+                <span className="carousel-counter-current">{formattedCurrent}</span>
+                <span className="carousel-counter-total"> / {formattedTotal}</span>
+              </div>
+
+              <div className="carousel-nav-buttons">
+                <button
+                  type="button"
+                  className="carousel-nav-btn"
+                  aria-label="Projeto anterior"
+                  onClick={goPrev}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  className="carousel-nav-btn"
+                  aria-label="Próximo projeto"
+                  onClick={goNext}
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="projects-grid">
-          {projects.map((project, idx) => {
-            const isCenterCol = idx % 3 === 1;
-            return (
-              <article
-                key={project.id}
-                className="project-card"
-                data-interactive="true"
-                onClick={() => setSelectedProject(project)}
-                onMouseEnter={(e) => handleCardEnter(e.currentTarget)}
-                onMouseLeave={(e) => handleCardLeave(e.currentTarget)}
-              >
-                <div className={isCenterCol ? 'project-window-parallax' : undefined}>
+        {/* Carrossel 3D com Rotação Automática */}
+        <div
+          className="projects-3d-wrapper"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          <div
+            className={`projects-3d-stage ${isDragging ? 'is-dragging' : ''}`}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Projetos selecionados"
+            tabIndex={0}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+            onKeyDown={handleStageKeyDown}
+          >
+            {projects.map((project, idx) => {
+              const offset = getCircularOffset(idx, activeIndex, total);
+              const isCenter = offset === 0;
+
+              return (
+                <article
+                  key={project.id}
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  className={`project-3d-card ${isCenter ? 'is-center' : 'is-side'}`}
+                  data-interactive="true"
+                  aria-current={isCenter ? 'true' : undefined}
+                  onClick={() => {
+                    if (hasDraggedRef.current) {
+                      hasDraggedRef.current = false;
+                      return;
+                    }
+                    if (!isCenter) {
+                      setActiveIndex(idx);
+                      return;
+                    }
+                    setSelectedProject(project);
+                  }}
+                  onMouseEnter={(e) => handleCardEnter(e.currentTarget, offset)}
+                  onMouseLeave={(e) => handleCardLeave(e.currentTarget, offset)}
+                >
                   <div className="project-window">
                     <div className="project-window-bar">
                       <div className="project-window-dots" aria-hidden="true">
@@ -496,33 +851,62 @@ export default function Projects() {
                       <ProjectMockup id={project.id} />
                     </div>
                   </div>
-                </div>
 
-                <div className="project-meta">
-                  <div className="project-title-row">
-                    <h3 className="project-title">{project.title}</h3>
-                    <button
-                      type="button"
-                      className="btn-card-arrow"
-                      aria-label={`Abrir estudo de caso: ${project.title}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedProject(project);
-                      }}
-                    >
-                      <span className="btn-card-arrow-icon" aria-hidden="true">↗</span>
-                    </button>
+                  <div className="project-meta">
+                    <div className="project-title-row">
+                      <h3 className="project-title">{project.title}</h3>
+                      <button
+                        type="button"
+                        className="btn-card-arrow"
+                        aria-label={`Abrir estudo de caso: ${project.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (hasDraggedRef.current) return;
+                          setSelectedProject(project);
+                        }}
+                      >
+                        <span className="btn-card-arrow-icon" aria-hidden="true">↗</span>
+                      </button>
+                    </div>
+                    <p className="project-description">{project.description}</p>
+                    <p className="project-stack">{project.stack}</p>
                   </div>
-                  <p className="project-description">{project.description}</p>
-                  <p className="project-stack">{project.stack}</p>
-                </div>
-              </article>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Máscaras laterais 80px para #09090B */}
+          <div className="projects-3d-fade projects-3d-fade--left" aria-hidden="true" />
+          <div className="projects-3d-fade projects-3d-fade--right" aria-hidden="true" />
+
+          {/* Rodapé: Dots clicáveis + Barra de progresso 4800ms */}
+          <div className="carousel-footer">
+            <div className="carousel-dots" role="tablist" aria-label="Selecionar projeto">
+              {projects.map((project, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={project.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={`Ir para ${project.title}`}
+                    className={`carousel-dot ${isActive ? 'is-active' : ''}`}
+                    onClick={() => setActiveIndex(idx)}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="carousel-progress-track" aria-hidden="true">
+              <div className="carousel-progress-fill" ref={progressFillRef} />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Transição para Estudo de Caso (GSAP 320ms ease-out) */}
+      {/* Modal Estudo de Caso (GSAP 320ms ease-out) */}
       {selectedProject && (
         <div
           ref={overlayRef}
