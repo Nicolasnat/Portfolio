@@ -87,6 +87,25 @@ export default function About() {
           );
         }
 
+        // Leitura progressiva: parágrafo secundário 28px, opacity 0.25→1 na faixa 20%-65% do viewport
+        const secondary = aboutEl.querySelector('.about-secondary');
+        if (secondary) {
+          gsap.fromTo(
+            secondary,
+            { opacity: 0.25 },
+            {
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: secondary,
+                start: 'top 80%',
+                end: 'top 35%',
+                scrub: true,
+              },
+            }
+          );
+        }
+
         if (workHeader) {
           gsap.fromTo(
             workHeader,

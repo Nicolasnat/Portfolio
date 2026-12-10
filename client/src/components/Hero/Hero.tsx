@@ -123,7 +123,7 @@ export default function Hero() {
               <span className="hero-greeting-accent">Olá,</span> eu sou
             </p>
 
-            <h1 className="hero-display hero-step-0" aria-label="Nicolas Natario">
+            <h1 className="hero-display hero-step-0 name-gradient-mask" aria-label="Nicolas Natario">
               NICOLAS NATARIO
             </h1>
 

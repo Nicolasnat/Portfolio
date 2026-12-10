@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { ScrollTrigger } from './lib/gsap';
 import Navigation from './components/Navigation/Navigation';
+import ScrollProgress from './components/ScrollProgress/ScrollProgress';
+import FloatingNav from './components/FloatingNav/FloatingNav';
 import Hero from './components/Hero/Hero';
 import About from './components/About/About';
 import Projects from './components/Projects/Projects';
@@ -22,6 +24,7 @@ function App() {
 
   return (
     <>
+      <ScrollProgress />
       <Navigation />
       <main className="app-main">
         <Hero />
@@ -32,6 +35,7 @@ function App() {
         <Trajectory />
         <Contact />
       </main>
+      <FloatingNav />
       <Footer />
     </>
   );
