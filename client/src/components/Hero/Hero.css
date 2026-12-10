@@ -9,7 +9,7 @@
   overflow: hidden;
 }
 
-/* Fundo atmosférico: Aura carmesim + Anéis de Calibração + Crosshairs + Grid */
+/* Fundo atmosférico: Aura Carmesim Multicamada + Dot Cluster + Anéis 680/520 + Telemetria */
 .hero-backdrop {
   position: absolute;
   inset: 0;
@@ -20,12 +20,10 @@
 
 .hero-aura-scroll {
   position: absolute;
-  top: 52%;
-  left: 50%;
-  width: 920px;
-  height: 760px;
-  margin-left: -460px;
-  margin-top: -380px;
+  top: 40px;
+  right: 4%;
+  width: 820px;
+  height: 700px;
   will-change: transform, opacity;
 }
 
@@ -33,43 +31,65 @@
 .hero-aura-idle {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   will-change: transform, opacity;
 }
 
-.hero-backdrop-glow {
-  width: 920px;
-  height: 760px;
+/* Halo externo rubi: 820×700px, #7F1D1D, opacity: 0.42, blur(150px) */
+.hero-halo-ruby {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(225, 29, 46, 0.34) 0%,
-    rgba(153, 27, 27, 0.22) 34%,
-    rgba(90, 14, 22, 0.08) 58%,
-    transparent 76%
-  );
-  filter: blur(24px);
+  background: #7F1D1D;
+  opacity: 0.42;
+  filter: blur(150px);
 }
 
-/* Anéis de Calibração */
+/* Núcleo carmesim: 560×540px, #E11D2E, opacity: 0.38, blur(115px), top: 150px */
+.hero-core-crimson {
+  position: absolute;
+  top: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 560px;
+  height: 540px;
+  border-radius: 50%;
+  background: #E11D2E;
+  opacity: 0.38;
+  filter: blur(115px);
+}
+
+/* Cluster de dots vermelhos: máscara radial 620×620px centrada atrás do retrato, opacity: 0.75 */
+.hero-dot-cluster {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -46%);
+  width: 620px;
+  height: 620px;
+  background-image: radial-gradient(circle, #E11D2E 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+  opacity: 0.75;
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 72%);
+  mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 72%);
+}
+
+/* Anéis de Calibração Espacial (680px externo / 520px interno) */
 .hero-ring {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -48%);
   will-change: transform;
 }
 
 .hero-ring--outer {
-  width: 640px;
-  height: 640px;
+  width: 680px;
+  height: 680px;
 }
 
 .hero-ring--inner {
-  width: 480px;
-  height: 480px;
+  width: 520px;
+  height: 520px;
 }
 
 /* Crosshairs #E11D2E */
@@ -85,34 +105,44 @@
 }
 
 .hero-crosshair--tl {
-  top: 120px;
-  left: 160px;
+  top: 90px;
+  left: 110px;
 }
 
 .hero-crosshair--tr {
-  top: 120px;
-  right: 160px;
+  top: 90px;
+  right: 110px;
 }
 
 .hero-crosshair--bl {
-  bottom: 120px;
-  left: 160px;
+  bottom: 90px;
+  left: 110px;
 }
 
 .hero-crosshair--br {
-  bottom: 120px;
-  right: 160px;
+  bottom: 90px;
+  right: 110px;
 }
 
-.hero-backdrop-grid {
+/* Telemetria margem: IBM Plex Mono 9px, rgba(248, 248, 246, 0.18) */
+.hero-telemetry {
   position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(248, 248, 246, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(248, 248, 246, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 52%, #000 18%, rgba(0, 0, 0, 0.45) 56%, transparent 86%);
-  mask-image: radial-gradient(ellipse 68% 66% at 50% 52%, #000 18%, rgba(0, 0, 0, 0.45) 56%, transparent 86%);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: rgba(248, 248, 246, 0.18);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.hero-telemetry--tr {
+  top: 108px;
+  right: 48px;
+}
+
+.hero-telemetry--bl {
+  bottom: 146px;
+  left: 48px;
 }
 
 .hero-inner {

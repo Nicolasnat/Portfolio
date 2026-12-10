@@ -23,16 +23,50 @@ export default function Contact() {
       (context) => {
         const { reduce } = context.conditions ?? {};
         const topRule = section.querySelector('.contact-top-rule');
+        const stageLights = section.querySelectorAll('.contact-stage-light, .contact-portrait-aura');
+        const ringOuter = section.querySelector('.contact-ring--outer');
+        const ringInner = section.querySelector('.contact-ring--inner');
         const displayLines = section.querySelectorAll('.contact-display-line');
         const restContent = section.querySelectorAll('.contact-cta, .contact-center-grid, .contact-socials');
 
         if (reduce) {
           gsap.fromTo(
-            [...displayLines, ...restContent],
+            [...stageLights, ...displayLines, ...restContent],
             { opacity: 0 },
-            { opacity: 1, duration: 0.35, scrollTrigger: { trigger: section, start: 'top 85%', once: true } }
+            { opacity: 1, duration: 0.4, scrollTrigger: { trigger: section, start: 'top 85%', once: true } }
           );
           return;
+        }
+
+        // Aura & Palco Rodapé: opacity(0 → 1) ao entrar na viewport, 800ms ease-out, once: true
+        if (stageLights.length > 0) {
+          gsap.fromTo(
+            stageLights,
+            { opacity: 0 },
+            {
+              opacity: 1,
+              duration: 0.8,
+              ease: 'power2.out',
+              scrollTrigger: { trigger: section, start: 'top 85%', once: true },
+            }
+          );
+        }
+
+        // Anéis Concêntricos Rodapé: Externo 0→360deg (70s) · Interno 360→0deg (50s)
+        if (ringOuter) {
+          gsap.fromTo(
+            ringOuter,
+            { rotation: 0 },
+            { rotation: 360, duration: 70, ease: 'none', repeat: -1, force3D: true }
+          );
+        }
+
+        if (ringInner) {
+          gsap.fromTo(
+            ringInner,
+            { rotation: 360 },
+            { rotation: 0, duration: 50, ease: 'none', repeat: -1, force3D: true }
+          );
         }
 
         if (topRule) {
@@ -119,7 +153,11 @@ export default function Contact() {
   return (
     <section className="contact-section" id="contato" ref={sectionRef}>
       <div className="contact-top-rule" aria-hidden="true" />
-      <div className="contact-ellipse" aria-hidden="true" />
+
+      {/* Palco de Luz: elipse horizontal 960×320px, #E11D2E, opacity 0.24, blur(130px), top: -140px */}
+      <div className="contact-stage-light" aria-hidden="true">
+        <div className="contact-stage-ellipse" />
+      </div>
 
       <div className="contact-inner container">
         <h2 className="contact-display">
@@ -147,17 +185,47 @@ export default function Contact() {
             <span className="contact-meta-value">Recife, PE · BRT (UTC-3)</span>
           </div>
 
-          <div className="contact-portrait-card" aria-label="Retrato pessoal de Nicolas Natário">
-            <div className="contact-portrait-ellipse" aria-hidden="true" />
-            <div className="contact-silhouette" aria-hidden="true">
-              <div className="contact-silhouette-head" />
-              <div className="contact-silhouette-body" />
+          <div className="contact-portrait-stage">
+            {/* Aura Dupla (560×520 rubi + 360×340 carmesim) + Anéis Concêntricos (520px / 340px) */}
+            <div className="contact-portrait-aura" aria-hidden="true">
+              <div className="contact-aura-outer" />
+              <div className="contact-aura-core" />
+
+              <svg className="contact-ring contact-ring--outer" viewBox="0 0 520 520" fill="none">
+                <circle
+                  cx="260"
+                  cy="260"
+                  r="258"
+                  stroke="rgba(248, 248, 246, 0.07)"
+                  strokeWidth="1"
+                  strokeDasharray="4 10"
+                />
+              </svg>
+
+              <svg className="contact-ring contact-ring--inner" viewBox="0 0 340 340" fill="none">
+                <circle
+                  cx="170"
+                  cy="170"
+                  r="168"
+                  stroke="rgba(225, 29, 46, 0.24)"
+                  strokeWidth="1"
+                  strokeDasharray="20 12"
+                />
+              </svg>
             </div>
-            <span className="contact-portrait-caption">
-              RETRATO
-              <br />
-              PESSOAL
-            </span>
+
+            <div className="contact-portrait-card" aria-label="Retrato pessoal de Nicolas Natário">
+              <div className="contact-portrait-ellipse" aria-hidden="true" />
+              <div className="contact-silhouette" aria-hidden="true">
+                <div className="contact-silhouette-head" />
+                <div className="contact-silhouette-body" />
+              </div>
+              <span className="contact-portrait-caption">
+                RETRATO
+                <br />
+                PESSOAL
+              </span>
+            </div>
           </div>
 
           <div className="contact-meta contact-meta--right">

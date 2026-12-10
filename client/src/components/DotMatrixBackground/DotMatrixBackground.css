@@ -1,0 +1,90 @@
+.dot-matrix-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Grid de dots finos em rgba(248, 248, 246, 0.06) */
+.dot-matrix-base {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(248, 248, 246, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Clusters de seção em #E11D2E opacity: 0.4 */
+.dot-matrix-cluster {
+  position: absolute;
+  background-image: radial-gradient(circle, #E11D2E 1.1px, transparent 1.1px);
+  background-size: 24px 24px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.dot-matrix-cluster--top {
+  top: -40px;
+  right: 2%;
+  width: 560px;
+  height: 560px;
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 72%);
+  mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 72%);
+}
+
+.dot-matrix-cluster--mid {
+  top: 52%;
+  left: -80px;
+  width: 460px;
+  height: 460px;
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.35) 42%, transparent 70%);
+  mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.35) 42%, transparent 70%);
+}
+
+/* Camada reativa: dots dentro do raio de 240px acendem em #E11D2E */
+.dot-matrix-reactive {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  background-image: radial-gradient(circle, #E11D2E 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(
+    240px circle at var(--dot-x, -400px) var(--dot-y, -400px),
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 42%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    240px circle at var(--dot-x, -400px) var(--dot-y, -400px),
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 42%,
+    transparent 100%
+  );
+  transition: opacity 260ms ease;
+  will-change: opacity;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dot-matrix-reactive {
+    display: block;
+  }
+}
+
+/* Textura Film Grain Global (SVG finíssimo, opacity 0.035) */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1400;
+  opacity: 0.035;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot-matrix-reactive {
+    display: none !important;
+  }
+}

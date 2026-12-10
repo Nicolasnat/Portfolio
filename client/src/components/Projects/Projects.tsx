@@ -443,7 +443,13 @@ export default function Projects() {
 
   return (
     <section className="projects-section" id="projetos" ref={sectionRef}>
-      <div className="container">
+      {/* Bolsão Rubi Sutil + Cluster de dots #E11D2E atrás do lado direito da galeria */}
+      <div className="projects-backdrop" aria-hidden="true">
+        <div className="projects-ruby-pocket" />
+        <div className="projects-dot-cluster" />
+      </div>
+
+      <div className="container projects-container">
         <div className="projects-header">
           <div className="projects-header-left">
             <span className="eyebrow">

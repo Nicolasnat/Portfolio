@@ -242,42 +242,35 @@ export default function Hero() {
       <div className="hero-backdrop" aria-hidden="true">
         <div className="hero-aura-scroll">
           <div className="hero-aura-load">
+            {/* Aura Carmesim Multicamada (Halo Externo Rubi 820×700 + Núcleo Carmesim 560×540) */}
             <div className="hero-aura-idle">
-              <div className="hero-backdrop-glow" />
+              <div className="hero-halo-ruby" />
+              <div className="hero-core-crimson" />
             </div>
 
-            {/* Anéis de Calibração (Externo 75s / Interno 55s) */}
-            <svg className="hero-ring hero-ring--outer" viewBox="0 0 640 640" fill="none">
+            {/* Cluster de dots vermelhos 620×620px (#E11D2E opacity: 0.75) */}
+            <div className="hero-dot-cluster" />
+
+            {/* Anéis de Calibração Espacial (680px / 520px) */}
+            <svg className="hero-ring hero-ring--outer" viewBox="0 0 680 680" fill="none">
               <circle
-                cx="320"
-                cy="320"
-                r="306"
-                stroke="rgba(225, 29, 46, 0.22)"
+                cx="340"
+                cy="340"
+                r="338"
+                stroke="rgba(248, 248, 246, 0.08)"
                 strokeWidth="1"
-                strokeDasharray="6 10"
-              />
-              <circle
-                cx="320"
-                cy="320"
-                r="292"
-                stroke="rgba(248, 248, 246, 0.06)"
-                strokeWidth="1"
+                strokeDasharray="4 10"
               />
             </svg>
 
-            <svg className="hero-ring hero-ring--inner" viewBox="0 0 480 480" fill="none">
+            <svg className="hero-ring hero-ring--inner" viewBox="0 0 520 520" fill="none">
               <circle
-                cx="240"
-                cy="240"
-                r="224"
-                stroke="rgba(225, 29, 46, 0.28)"
+                cx="260"
+                cy="260"
+                r="258"
+                stroke="rgba(225, 29, 46, 0.22)"
                 strokeWidth="1"
-                strokeDasharray="2 12"
-              />
-              <path
-                d="M240 6V24M240 456V474M6 240H24M456 240H474"
-                stroke="rgba(225, 29, 46, 0.45)"
-                strokeWidth="1"
+                strokeDasharray="24 14"
               />
             </svg>
 
@@ -289,7 +282,9 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="hero-backdrop-grid" />
+        {/* Telemetria de margem (IBM Plex Mono 9px, rgba(248,248,246,0.18)) */}
+        <span className="hero-telemetry hero-telemetry--tr">8.05°S · 34.88°W</span>
+        <span className="hero-telemetry hero-telemetry--bl">SYS // 01</span>
       </div>
 
       <div className="hero-inner container">

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ScrollTrigger } from './lib/gsap';
-import TechGridBackground from './components/TechGridBackground/TechGridBackground';
+import DotMatrixBackground from './components/DotMatrixBackground/DotMatrixBackground';
 import CursorTrail from './components/CursorTrail/CursorTrail';
 import ScrollProgress from './components/ScrollProgress/ScrollProgress';
 import Navigation from './components/Navigation/Navigation';
@@ -25,7 +25,7 @@ function App() {
 
   return (
     <>
-      <TechGridBackground />
+      <DotMatrixBackground />
       <CursorTrail />
       <ScrollProgress />
       <Navigation />

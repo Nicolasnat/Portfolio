@@ -1,6 +1,47 @@
 .projects-section {
+  position: relative;
   background: transparent;
   padding: 96px 0 104px;
+  overflow: hidden;
+}
+
+/* Bolsão Rubi Sutil + Cluster de dots #E11D2E (lado direito atrás da galeria) */
+.projects-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.projects-ruby-pocket {
+  position: absolute;
+  top: 22%;
+  right: -4%;
+  width: 580px;
+  height: 520px;
+  border-radius: 50%;
+  background: #7F1D1D;
+  opacity: 0.24;
+  filter: blur(150px);
+}
+
+.projects-dot-cluster {
+  position: absolute;
+  top: 26%;
+  right: 2%;
+  width: 440px;
+  height: 440px;
+  background-image: radial-gradient(circle, #E11D2E 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  opacity: 0.35;
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.45) 46%, transparent 72%);
+  mask-image: radial-gradient(circle at center, #000 0%, rgba(0, 0, 0, 0.45) 46%, transparent 72%);
+}
+
+.projects-container {
+  position: relative;
+  z-index: 1;
 }
 
 .projects-header {
