@@ -2,6 +2,7 @@
   position: relative;
   background: transparent;
   padding-top: 96px;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -149,12 +150,12 @@
 .hero-inner {
   position: relative;
   z-index: 1;
-  min-height: calc(100vh - 96px);
+  flex: 1;
   display: flex;
   align-items: center;
   max-width: 1480px;
-  padding-top: 28px;
-  padding-bottom: 84px;
+  padding-top: 20px;
+  padding-bottom: 64px;
 }
 
 .hero-stage {
@@ -362,16 +363,15 @@
   text-transform: uppercase;
 }
 
-/* Ticker Infinito Vermelho (122px de altura, abaixo da dobra inicial, tom rubi mais escuro) */
+/* Ticker Infinito (ancorado na base da primeira dobra, sem fundo e sem bordas) */
 .hero-ticker {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 122px;
-  margin-top: 24px;
-  background: linear-gradient(180deg, #A31323 0%, #8A0F1D 100%);
-  border-top: 1px solid rgba(225, 29, 46, 0.25);
-  border-bottom: 1px solid rgba(225, 29, 46, 0.18);
+  height: 104px;
+  margin-top: 0;
+  background: none;
+  border: none;
   display: flex;
   align-items: center;
   overflow: hidden;
